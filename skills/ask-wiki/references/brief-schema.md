@@ -53,9 +53,9 @@ Do not write a `sources` field. The build script creates it from the cached meta
 | `points` | 1 to 9. `title`, `text`, `cites` (1 or more). The facts the answer rests on |
 | `details` | optional. Same shape. Collapsed on the page. Steps, numbers, exceptions |
 | `conflicts` | optional. `topic`, `a` and `b` (each `claim` + `cites`), `verdict` |
-| `followUps` | optional; grows with each follow-up question and is never trimmed. `question` (unique), `answer`, `points` (`title`, `text`, `cites`), optional `background` (`title`, `text`, no cites: general knowledge that is not from the wiki, shown under its own label) |
+| `followUps` | optional; grows with each follow-up question and is never trimmed. `question` (unique), `answer`, `points` (`title`, `text`, `cites`), optional `background`: a list of `{title, text}` with no cites (general knowledge that is not from the wiki, shown under its own label). Example: `"followUps": [{"question": "대사가 뭐야?", "answer": "...", "points": [{"title": "...", "text": "...", "cites": [{"page": "201", "quote": "..."}]}], "background": [{"title": "대사(reconciliation)", "text": "..."}]}]` |
 | `timeline` | optional. `date`, `event`, `cites` |
-| `glossary` | optional. `term`, `meaning` |
+| `glossary` | optional. `term`, `meaning`. Terms as this wiki uses them. A general-knowledge meaning belongs in a follow-up's `background` |
 | `notFound` | required list, may be empty. Sub-questions the wiki did not answer |
 | `searches` | required, 1 or more. Every query you ran |
 | `next` | required, 2 or more. Questions to ask next |

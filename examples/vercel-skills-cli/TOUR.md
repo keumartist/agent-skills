@@ -118,7 +118,7 @@ Source: github.com/vercel-labs/skills @ `71e158f`
 ### Decision: 여러 에이전트 도구에 같은 스킬을 어떻게 둘 것인가?
 
 - Chosen: 정본을 `.agents/skills`에 한 번 쓰고, 각 에이전트 폴더에는 심볼릭 링크를 겁니다. `src/agents/installer.ts:443`
-- Why (inferred): 정본 하나만 바꾸면 모든 도구에 반영되고, 사본이 서로 달라지지 않습니다.
+- Why (inferred): 정본 하나만 바꾸면 모든 도구에 반영되고, 사본이 서로 달라지지 않습니다. 
 - Alternative: **에이전트 폴더마다 복사** — 링크를 못 만드는 환경에서도 동작합니다. 대신 사본이 여러 벌이라 한 곳만 고치면 서로 달라집니다. 이 CLI도 `copy` 모드로 지원합니다.
 - Alternative: **모든 도구가 한 폴더만 읽게 하기** — 링크도 복사도 필요 없습니다. 대신 각 도구가 그 폴더를 읽어야 하므로 CLI가 정할 수 없습니다.
 - Switch when: 심볼릭 링크를 만들 수 없는 환경이면 복사가 낫습니다. 코드도 링크가 실패하면 복사로 넘어갑니다.
@@ -126,14 +126,14 @@ Source: github.com/vercel-labs/skills @ `71e158f`
 ### Decision: 원격 저장소의 스킬을 어떻게 가져올 것인가?
 
 - Chosen: `git clone --depth 1`로 임시 폴더에 받고, 설치가 끝나면 지웁니다. `src/sources/git.ts:371`
-- Why (inferred): 스킬 파일만 필요하고 히스토리는 필요 없습니다. git의 인증 설정을 그대로 씁니다.
+- Why (inferred): 스킬 파일만 필요하고 히스토리는 필요 없습니다. git의 인증 설정을 그대로 씁니다. 
 - Alternative: **압축 파일(tarball)이나 파일 단위 다운로드** — git이 없어도 되고 더 빠를 수 있습니다. 대신 호스팅 서비스마다 API와 인증을 따로 처리해야 합니다. 이 레포에도 GitHub용 blob 경로가 있으나 이 투어에서는 읽지 않았습니다.
 - Switch when: 대상이 한 호스팅 서비스로 고정되고 git 설치를 요구하기 어려울 때.
 
 ### Decision: 설치한 스킬을 어떻게 기억할 것인가?
 
 - Chosen: lock 파일에 출처를 기록합니다. 프로젝트용과 전역용 파일이 따로 있습니다. `src/cli.ts:327`
-- Why (stated): `skills install`만 실행해도 lock 파일대로 복원할 수 있게 하려는 것입니다. 주석이 `npm install`과 같다고 적고 있습니다.
+- Why (stated): `skills install`만 실행해도 lock 파일대로 복원할 수 있게 하려는 것입니다. 주석이 `npm install`과 같다고 적고 있습니다. `src/cli.ts:327`
 - Alternative: **기록 없이 설치된 폴더를 훑기** — 파일이 하나 줄어듭니다. 대신 스킬이 어디서 왔는지 알 수 없어 복원과 업데이트를 못 합니다.
 - Switch when: 스킬을 한 번 복사하고 다시 관리하지 않는 용도라면 기록이 필요 없습니다.
 
@@ -141,7 +141,7 @@ Source: github.com/vercel-labs/skills @ `71e158f`
 
 `createSymlink`는 링크 폴더 기준 상대 경로로 링크를 만듭니다. Windows에서는 `junction` 타입을 쓰고, 이때는 절대 경로를 대상으로 씁니다. 호출부는 링크 실패를 `false`로 받고 `source.writeTo(agentDir)`로 복사한 뒤 `symlinkFailed: true`를 돌려줍니다.
 
-**General knowledge (not from this repo)**
+**General knowledge (not from this repo)** — from memory, not checked against documentation
 
 - **심볼릭 링크란**: 내용 대신 '다른 경로'를 담은 파일입니다. 프로그램이 링크를 열면 운영체제가 그 경로로 대신 데려갑니다. 원본은 하나이고, 링크는 몇 개든 만들 수 있습니다.
 - **상대 경로 링크와 절대 경로 링크**: 링크에 담는 경로는 상대 경로일 수도, 절대 경로일 수도 있습니다. 상대 경로면 링크와 원본을 함께 옮겨도 링크가 유지됩니다. 절대 경로면 폴더를 옮길 때 링크가 끊어집니다.
@@ -180,18 +180,21 @@ Source: github.com/vercel-labs/skills @ `71e158f`
 
 - What: `runAdd`는 `finally`에서 `cleanup(tempDir)`를 부르는데, 같은 함수의 여러 종료 경로가 `cleanup(tempDir)`를 직접 또 부른다(파일 안에 호출 11곳). 직접 부르는 곳은 바로 뒤에 `emitJsonAndExit`처럼 프로세스를 끝내는 호출이 온다 (추정: 그래서 `finally`가 돌지 않는 경로). `src/commands/add/add.ts:420` `src/commands/add/add.ts:912` `src/commands/add/add.ts:941`
 - Impact: 새 종료 경로를 더하는 사람이나 에이전트는 어느 방식을 따라야 하는지 코드만 보고 알 수 없다. 프로세스를 끝내는 경로에서 직접 호출을 빠뜨려도 실패하는 테스트가 없으면 임시 클론이 디스크에 남는다.
+- For the user: 최종 사용자에게 바로 보이는 영향은 없습니다. 종료 경로 하나에서 정리가 빠지면, `skills add`를 실행할 때마다 임시 폴더에 저장소 사본이 남습니다. 사용자는 디스크가 줄어드는 까닭을 알 수 없습니다. (정리가 실제로 빠진 경로는 찾지 못했습니다.)
 - Fix: 종료를 한 곳으로 모은다: 종료 코드와 메시지를 반환하고 `finally` 뒤에서 한 번만 exit. 또는 '정리 후 종료'를 함수 하나로 묶어 그 함수만 쓰게 한다.
 
 ### [low · amplification · confirmed] `AGENTS_DIR` 상수가 두 곳에 정의되어 있다
 
 - What: `'.agents'`가 `src/utils/constants.ts`와 `src/lock/global.ts`에 각각 선언되어 있다. `src/utils/constants.ts:1` `src/lock/global.ts:7`
 - Impact: 정본 디렉터리 이름을 바꿀 때 한쪽만 고치면 스킬은 새 위치에, 전역 lock 파일은 옛 위치에 쓰인다. 타입 검사는 통과한다.
+- For the user: 지금은 영향이 없습니다. 누군가 폴더 이름을 한쪽만 바꾸면, 사용자가 전역으로 설치한 스킬이 `skills list`나 업데이트에서 보이지 않게 됩니다. 스킬 파일은 있는데 도구는 설치된 적이 없다고 말합니다.
 - Fix: `global.ts`가 `utils/constants.ts`의 것을 import한다.
 
 ### [low · performance · suspected] 설치가 스킬 × 대상마다 차례로 실행된다
 
 - What: `installToTargets`는 이중 `for` 루프 안에서 설치를 하나씩 `await`한다. `src/commands/add/pipeline.ts:529` `src/commands/add/pipeline.ts:569`
 - Impact: 측정하지 않았다. 스킬 수십 개를 여러 에이전트에 `copy` 모드로 설치하면 시간이 곱으로 는다. 기본 모드는 대상마다 링크 하나라 영향이 작을 것이다 (추정). 같은 정본 폴더에 동시에 쓰지 않으려는 의도일 수 있다.
+- For the user: 스킬 수십 개를 여러 도구에 복사 모드로 설치하는 사용자는 터미널에서 설치가 끝나기를 더 오래 기다립니다. 얼마나 더 기다리는지는 측정하지 않았습니다. 기본(링크) 모드 사용자는 거의 느끼지 못할 것입니다.
 - Fix: 먼저 측정한다. 느리면 스킬 단위로만 병렬화하고 한 스킬 안의 대상은 차례로 둔다.
 
 ## Not read

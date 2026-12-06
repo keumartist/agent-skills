@@ -9,7 +9,16 @@ Understanding a codebase includes knowing where it is weak. After the trace, loo
    - `confirmed`: you reproduced it (ran a test or command and saw it), or every hop of the failing path is cited.
    - `likely`: the code path is clear, but you did not run it or one hop is unread.
    - `suspected`: a pattern that often goes wrong. You did not trace a failing case.
-3. **Say what breaks.** `impact` names a concrete consequence: who sees what, under which condition. "Hard to maintain" is not an impact.
+3. **Say what breaks.** `impact` names the consequence inside the system: wrong data, lost work, cost, an outage. "Hard to maintain" is not an impact.
+
+   **Say what the user experiences.** `userImpact` is required and is written from the seat of the person using the product, as one concrete scene: who they are, what they did, what they see or do not see, and what it costs them. Use no code words. Trace the failure forward to the screen, the response, the message, or the result the user receives; cite that place if it differs from the bug. Examples:
+   - Good: "A person asks for a research report. One search tool is misconfigured. They wait four minutes and get a report that looks complete but is built from half the sources. Nothing tells them."
+   - Bad: "Errors are swallowed." (that is `what`) / "Bad UX." / "Users may be affected."
+   - When the product's user never notices, say who does and how: "No effect on the end user. The on-call engineer sees an empty tool list and no log line, and cannot tell a network failure from a wrong URL."
+
+   The user is whoever uses what the repository ships. For a CLI, a library, or an SDK, that is the developer who runs or calls it: you may quote the command they type and the message they see, but not internal names. Example: "A developer runs the send command with a new session id and waits. The answer arrives in the app, but the command prints 'no answer' and exits with an error. They conclude that their script is broken."
+
+   Severity follows this scene: `high` means that in normal use a user loses data, money, or trust in the result, or is blocked.
 4. **Scope is what you read.** A lens you did not examine gets `not-checked` with the reason. A lens you examined only on the traced path gets `partial`.
 5. **Do not report taste.** See "Not findings" below.
 6. Severity: `high` = wrong results, data loss, security exposure, or an outage in normal use. `medium` = wrong under a realistic condition, or it blocks safe change. `low` = real but minor.

@@ -745,12 +745,19 @@
           "line": 327,
           "quote": "restores skills-lock.json, like `npm install`"
         }
-      ]
+      ],
+      "whyCite": {
+        "file": "src/cli.ts",
+        "line": 327,
+        "quote": "restores skills-lock.json, like `npm install`"
+      }
     }
   ],
   "deepDives": [
     {
       "topic": "심볼릭 링크",
+      "generalBasis": "memory",
+      "sources": [],
       "summary": {
         "eli5": "책을 한 권만 사서 거실에 두고, 방마다 '책은 거실에 있어요'라는 쪽지를 붙이는 것과 같습니다. 책을 고치면 모든 방에서 고친 책을 봅니다.",
         "ste": "심볼릭 링크는 다른 경로를 가리키는 파일입니다. 이 CLI는 스킬 정본을 한 곳에 씁니다. 그리고 에이전트 폴더마다 정본을 가리키는 링크를 만듭니다. 링크를 만들 수 없으면 복사합니다.",
@@ -909,7 +916,8 @@
             "end": 944,
             "quote": "await cleanup(tempDir);"
           }
-        ]
+        ],
+        "userImpact": "최종 사용자에게 바로 보이는 영향은 없습니다. 종료 경로 하나에서 정리가 빠지면, `skills add`를 실행할 때마다 임시 폴더에 저장소 사본이 남습니다. 사용자는 디스크가 줄어드는 까닭을 알 수 없습니다. (정리가 실제로 빠진 경로는 찾지 못했습니다.)"
       },
       {
         "lens": "amplification",
@@ -930,7 +938,8 @@
             "line": 7,
             "quote": "const AGENTS_DIR = '.agents';"
           }
-        ]
+        ],
+        "userImpact": "지금은 영향이 없습니다. 누군가 폴더 이름을 한쪽만 바꾸면, 사용자가 전역으로 설치한 스킬이 `skills list`나 업데이트에서 보이지 않게 됩니다. 스킬 파일은 있는데 도구는 설치된 적이 없다고 말합니다."
       },
       {
         "lens": "performance",
@@ -951,7 +960,8 @@
             "line": 569,
             "quote": "result = await installSkillForAgent(skill, agent, installOptions);"
           }
-        ]
+        ],
+        "userImpact": "스킬 수십 개를 여러 도구에 복사 모드로 설치하는 사용자는 터미널에서 설치가 끝나기를 더 오래 기다립니다. 얼마나 더 기다리는지는 측정하지 않았습니다. 기본(링크) 모드 사용자는 거의 느끼지 못할 것입니다."
       }
     ]
   },

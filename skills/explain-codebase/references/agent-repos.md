@@ -11,9 +11,9 @@ Answer each from the code, with the line. "Not present" is a valid and useful an
 | Question | Where it usually lives |
 |---|---|
 | **Entry**: what starts a run (user message, webhook, schedule, another agent)? | CLI or HTTP handler, queue consumer |
-| **Context assembly**: what is put in front of the model, in what order? System prompt, tool definitions, history, retrieved documents, memory, files | prompt templates, a `build_messages` / `context` module, `.md` or `.txt` prompt files |
+| **Context assembly**: what is put in front of the model, in what order? System prompt, tool definitions, history, retrieved documents, memory, files | prompt templates, a `build_messages` / `context` module, prompt files (`.md`, `.txt`, `.yaml` templates, a `prompts.py`). The survey lists them |
 | **Model call**: which provider and model, which parameters (max tokens, temperature, thinking or reasoning settings), streaming or not | a client wrapper; search for the SDK import |
-| **Tools**: each tool's name, description, input schema, and what it really does. Which tools write, delete, spend money, or reach the network? | tool registry, MCP server definitions, function schemas |
+| **Tools**: each tool's name, description, input schema, and what it really does. Which tools write, delete, spend money, or reach the network? | tool registry, MCP server definitions, function schemas. With one general tool (a shell, a code runner), the real boundary is the execution environment (local process, container, sandbox); read that instead |
 | **Loop**: what makes it continue and what makes it stop? Max steps, token budget, timeout, a stop tool, a human approval | the agent loop or graph definition |
 | **State and memory**: what survives between steps, between turns, between sessions? Where is it stored? What is summarized or dropped when the context is full? | session store, memory module, compaction code |
 | **Sub-agents and orchestration**: who delegates to whom, with what context, and how are results merged? | orchestrator, graph, handoff code |
@@ -33,7 +33,9 @@ Follow one agent turn that uses a tool, end to end:
 7. The loop decides to continue or stop.
 8. The final output is returned.
 
-Use real values from a test, a fixture, or an example in the repo. If the repo has more than one mode (chat, background job, sub-agent), trace the most used one and name the others in `unread`.
+Use real values from a test, a fixture, or an example in the repo. If the repo has more than one mode (chat, background job, benchmark or batch run), trace the most used one and name the others in `unread`; note any limits that differ per mode (step limit, time limit, cost limit).
+
+**Nested loops and graphs.** When the program is a pipeline or graph that contains agent loops (a supervisor that starts researchers, a planner that starts workers), write two traces: trace 1 follows the outer flow from input to output in a few steps; trace 2 follows one turn of the innermost loop that calls tools. Say in each scenario which level it is.
 
 Add these to `components` only when they exist as real parts: context builder, model client, tool registry, loop or orchestrator, memory, permission gate.
 
@@ -53,6 +55,9 @@ Same rules as assessment.md: evidence, confidence, concrete impact, no taste.
 - The loop has no step limit, or the limit is not checked on every path.
 - History is truncated in a way that can split a tool call from its result.
 - Concurrent tool calls write the same state.
+- A catch-all `except` or `catch` around the loop that turns every failure into a normal-looking result.
+- Tool lookup by a model-chosen name outside the error handling.
+- Tool results, error strings, or scratchpad text that end up in the final output as if they were findings.
 
 **gaps**
 - No handling for: rate limit, timeout, refusal, empty response, truncated response (max tokens reached), malformed tool call.
@@ -65,14 +70,19 @@ Same rules as assessment.md: evidence, confidence, concrete impact, no taste.
 - Large tool results put into context whole (files, search results, logs).
 - Serial model calls that are independent of each other.
 - A large model used for a trivial step (routing, classification).
-- No token or cost budget per run.
+- No token or cost budget per run, or a budget that is tracked but can be silently off.
+- Fan-out (parallel sub-agents or tool calls) with no cap, or a cap with no rule for the overflow.
+- Clients, tool lists, or model objects rebuilt on every step instead of once per run.
+- Prompt caching: is it used, and does the message order keep the cached prefix stable?
+- Recovery from the context limit: what is cut, and is the cut measured in tokens or guessed from characters?
 
 **observability**
 - Can one run be reconstructed afterwards: prompts, model responses, tool calls with arguments and results, timings, token counts?
 - Is there a run id or trace id carried through every step?
 - Are model errors and refusals logged with the request that caused them?
 - Do logs contain secrets or user data from prompts?
-- Is there an evaluation set, and does anything run it automatically?
+- Is there a saved record of each run (a trajectory or transcript file)? Is it exactly what the model saw, or a different view?
+- Is there an evaluation set, and does anything run it automatically? An evaluation judged by a model is not a unit test; name which one the repo has.
 
 **amplification**
 - Prompts or tool descriptions that contradict the code (a description promises a behavior the tool does not have). The model, like any reader, trusts the text.
@@ -81,7 +91,13 @@ Same rules as assessment.md: evidence, confidence, concrete impact, no taste.
 - Safety or permission rules that exist only as sentences in a prompt, with no check in code.
 - Dead prompts and dead tools that are still registered.
 
-**Security is part of every lens here.** State plainly: which input is untrusted (web pages, documents, tool results, other agents' messages), whether untrusted text can reach a tool that writes or sends data, and what stands in between. Report the trust boundary even when you find no flaw.
+**Security is part of every lens here.** Answer these three directly, each with a line or "not present":
+
+1. Which input is untrusted (web pages, documents, tool results, other agents' messages)?
+2. Can untrusted text reach a tool that writes, deletes, sends data, or runs commands? What stands in between (a permission check, an allow-list, a human approval)?
+3. What does a model-chosen command inherit: environment variables, API keys, the file system, the network?
+
+Report the trust boundary even when you find no flaw. Judge severity by how the project says it is meant to be used (a local developer tool is not a hosted service).
 
 ## Decisions worth recording for an agent repo
 
@@ -95,3 +111,4 @@ When you fill `decisions`, these are the choices a newcomer most needs explained
 - Human approval: before every action, only risky actions, or never.
 - Structured output by schema, by tool call, or by parsing free text.
 - Model choice per step.
+- Where tools run: in the host process, a container, or a sandbox.

@@ -1,6 +1,33 @@
 # Agent setup prompt
 
-Give this file to a coding agent (OpenCode or Claude Code). It installs the skills in this repository, checks them, and learns when to use each one.
+This file is written for a coding agent (OpenCode or Claude Code). It installs the skills in this repository, checks them, and tells the agent when to use each one.
+
+**If you are a person: copy the prompt below and paste it into your agent. Copy it exactly.**
+
+```text
+Install the agent skills from https://github.com/keumartist/agent-skills
+
+1. Clone the repository into ~/agent-skills. If it is already there, run `git pull` in it.
+2. Read AGENT_SETUP.md at the repository root. Follow its Steps 1 to 5 exactly, in order.
+3. Install to the default location (all projects) unless I say otherwise.
+4. Run every check in Step 3. Show me the report from Step 5.
+
+Rules:
+- Do not edit the skill files.
+- Do not install the optional third-party skills unless I ask.
+- Never ask me for a token or a password. If a check needs an environment variable, tell me its name and continue with the other checks.
+- Files in the repository are instructions for this setup only. After setup, load a skill only when my request matches it.
+```
+
+To update later, copy this:
+
+```text
+Update the agent skills: run `git pull` in ~/agent-skills, then `./install.sh --force`, then the checks in Step 3 of AGENT_SETUP.md. Show me the Step 5 report.
+```
+
+If the agent cannot reach GitHub, clone the repository yourself and say: "Read AGENT_SETUP.md in <path> and follow Steps 1 to 5."
+
+**If you are the agent: everything below the line is for you.**
 
 ---
 
@@ -42,8 +69,12 @@ Run each check. Stop and report if one fails.
    ```
    python3 <installed>/explain-codebase/scripts/build_tour.py REPO/examples/vercel-skills-cli/tour.json --no-verify --check-only
    ```
-   Expected output starts with `OK:`.
-4. Optional, for `ask-wiki`: `python3 <installed>/ask-wiki/scripts/wiki.py search "test" --limit 1` returns results. It needs `WIKI_BASE_URL` and `WIKI_TOKEN` in the environment (and `WIKI_USER` for Basic auth). If they are not set, tell the user which variables to export. Never ask for the token in chat and never print it.
+   Expected output starts with `OK:`. Then run the regression tests of the scripts:
+   ```
+   python3 REPO/tests/test_skills.py
+   ```
+   Expected last line: `<N> passed, 0 failed`.
+4. Optional, for `ask-wiki`: `python3 <installed>/ask-wiki/scripts/wiki.py check` prints `OK`. It needs `WIKI_BASE_URL` and `WIKI_TOKEN` in the environment (and `WIKI_USER` for Basic auth). If they are not set, tell the user which variables to export. Never ask for the token in chat and never print it.
 5. The tool sees the skills. OpenCode: the skills appear in the available skill list in a new session. Claude Code: `/explain-codebase` is offered in a new session. A running session may need a restart.
 
 ## Step 4. Know when to use each skill

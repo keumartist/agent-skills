@@ -299,6 +299,8 @@ def validate(t, repo, verify):
                 err(w, '"severity" must be "high", "medium", or "low"')
             if f.get("confidence") not in ("confirmed", "likely", "suspected"):
                 err(w, '"confidence" must be "confirmed", "likely", or "suspected"')
+            if len(str(f.get("userImpact") or "").strip()) < 20:
+                err(w, '"userImpact" is required: one concrete scene from the user\'s seat (who, what they did, what they see, what it costs them). If the end user never notices, say who does')
             for k in ("title", "what", "impact", "fix"):
                 if not f.get(k):
                     err(w, f'"{k}" is required')
@@ -327,9 +329,14 @@ def validate(t, repo, verify):
                 err(w, f'"{k}" is required')
         if x.get("basis") not in ("stated", "inferred"):
             err(w, '"basis" must be "stated" (the repo says why) or "inferred" (your reasoning)')
+        if x.get("basis") == "stated":
+            if not isinstance(x.get("whyCite"), dict):
+                err(w, '"basis" is "stated", so "whyCite" is required: cite the repo text that gives the reason. If the repo only describes the feature, use "inferred"')
+            else:
+                check_cites([x["whyCite"]], w + ".whyCite", repo, verify, required=True)
         alts = x.get("alternatives")
-        if not isinstance(alts, list) or not alts:
-            err(w, '"alternatives" needs at least one {"option", "tradeoff"}')
+        if not isinstance(alts, list) or not 1 <= len(alts) <= 4:
+            err(w, '"alternatives" needs 1 to 4 {"option", "tradeoff"}')
         else:
             for j, al in enumerate(alts):
                 if not isinstance(al, dict) or not al.get("option") or not al.get("tradeoff"):
@@ -345,6 +352,20 @@ def validate(t, repo, verify):
             err(w, f'duplicate topic "{x["topic"]}"; extend the existing deep dive instead')
         seen_topics.add(x["topic"])
         need_text(x, "summary", w, all_levels=True)
+        gb = x.get("generalBasis")
+        srcs = x.get("sources") or []
+        if gb not in ("checked", "memory"):
+            err(w, '"generalBasis" must be "checked" (you read the sources listed in "sources") or "memory" (written from memory)')
+        if not isinstance(srcs, list) or any(not isinstance(z, dict) or not z.get("title") or not (z.get("url") or z.get("path")) for z in srcs):
+            err(w, '"sources" must be a list of {"title", "url"} or {"title", "path"}')
+            srcs = []
+        if gb == "checked" and not srcs:
+            err(w, '"generalBasis" is "checked" but "sources" is empty; list what you read, or use "memory"')
+        for z in srcs:
+            if z.get("url") and not re.match(r"https?://", str(z["url"])):
+                err(w, f'source url must start with http:// or https://: {z["url"]}')
+            if z.get("path") and verify and not os.path.exists(os.path.join(repo, z["path"])):
+                err(w, f'source path does not exist in the repo: {z["path"]}')
         gen = x.get("general")
         if not isinstance(gen, list) or not gen:
             err(w, '"general" needs at least one {"title", "text"}: how the technology works, from zero')
@@ -439,12 +460,12 @@ def to_markdown(t):
         L += [f"| **{x['name']}** | {x['what']} | {x['here']} {cite_str(x.get('cites'))} | {', '.join(x.get('concepts', []))} |" for x in t["stack"]]
     for x in t.get("decisions") or []:
         L += ["", f"### Decision: {x['decision']}", "", f"- Chosen: {x['chosen']} {cite_str(x.get('cites'))}",
-              f"- Why ({x['basis']}): {x['why']}"]
+              f"- Why ({x['basis']}): {x['why']} {cite_str([x['whyCite']]) if x.get('whyCite') else ''}"]
         L += [f"- Alternative: **{al['option']}** — {al['tradeoff']}" for al in x.get("alternatives", [])]
         if x.get("switchWhen"):
             L.append(f"- Switch when: {x['switchWhen']}")
     for x in t.get("deepDives") or []:
-        L += ["", f"## Deep dive: {x['topic']}", "", pick(x["summary"], "deep"), "", "**General knowledge (not from this repo)**", ""]
+        L += ["", f"## Deep dive: {x['topic']}", "", pick(x["summary"], "deep"), "", "**General knowledge (not from this repo)** — " + ("checked against: " + ", ".join(z.get("url") or z.get("path") for z in x.get("sources", [])) if x.get("generalBasis") == "checked" else "from memory, not checked against documentation"), ""]
         L += [f"- **{g['title']}**: {g['text']}" for g in x.get("general", [])]
         L += ["", "**In this repo**", ""] + [f"- **{r['title']}**: {r['text']} {cite_str(r.get('cites'))}" for r in x.get("inRepo", [])]
         if x.get("pitfalls"):
@@ -458,7 +479,7 @@ def to_markdown(t):
         rank = {"high": 0, "medium": 1, "low": 2}
         for f in sorted(asm.get("findings", []), key=lambda x: rank.get(x.get("severity"), 3)):
             L += ["", f"### [{f['severity']} · {f['lens']} · {f['confidence']}] {f['title']}", "",
-                  f"- What: {f['what']} {cite_str(f.get('cites'))}", f"- Impact: {f['impact']}", f"- Fix: {f['fix']}"]
+                  f"- What: {f['what']} {cite_str(f.get('cites'))}", f"- Impact: {f['impact']}", f"- For the user: {f.get('userImpact', '')}", f"- Fix: {f['fix']}"]
     L += ["", "## Not read", ""] + ([f"- {u}" for u in t.get("unread", [])] or ["- (everything in scope was read)"])
     return "\n".join(L) + "\n"
 

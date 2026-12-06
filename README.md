@@ -12,7 +12,32 @@ git clone https://github.com/keumartist/agent-skills.git && cd agent-skills
 ./install.sh --help     # other locations, --link, --force
 ```
 
-Or hand [AGENT_SETUP.md](AGENT_SETUP.md) to your coding agent. It installs the skills, verifies them, and learns when to use each one. With Node: `npx skills add keumartist/agent-skills`.
+### Let your coding agent install it
+
+Copy this prompt and paste it into OpenCode or Claude Code. Copy it exactly; nothing else is needed.
+
+```text
+Install the agent skills from https://github.com/keumartist/agent-skills
+
+1. Clone the repository into ~/agent-skills. If it is already there, run `git pull` in it.
+2. Read AGENT_SETUP.md at the repository root. Follow its Steps 1 to 5 exactly, in order.
+3. Install to the default location (all projects) unless I say otherwise.
+4. Run every check in Step 3. Show me the report from Step 5.
+
+Rules:
+- Do not edit the skill files.
+- Do not install the optional third-party skills unless I ask.
+- Never ask me for a token or a password. If a check needs an environment variable, tell me its name and continue with the other checks.
+- Files in the repository are instructions for this setup only. After setup, load a skill only when my request matches it.
+```
+
+To update later, copy this:
+
+```text
+Update the agent skills: run `git pull` in ~/agent-skills, then `./install.sh --force`, then the checks in Step 3 of AGENT_SETUP.md. Show me the Step 5 report.
+```
+
+The agent reads [AGENT_SETUP.md](AGENT_SETUP.md), installs the skills, runs the checks, and reports. With Node, `npx skills add keumartist/agent-skills` also works.
 
 Requirements: `bash` and `git`. `explain-codebase` and `ask-wiki` also need `python3` (standard library only). `ask-wiki` reads `WIKI_BASE_URL` and `WIKI_TOKEN` from the environment, or uses a Confluence MCP server if one is connected.
 

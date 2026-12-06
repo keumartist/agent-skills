@@ -114,6 +114,10 @@ details.dive[open]>summary{border-bottom:1px solid var(--line)}
 .divebody h4{font:500 13px var(--sans);color:var(--muted);margin:24px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .divebody h4.gen{color:var(--mark)}
 .dv{margin:0 0 12px}
+dd.ux{color:var(--strong)}
+.srcs{font-size:13px;color:var(--muted);margin:0 0 12px}
+.srcs a{color:var(--accent)}
+.srcs.warn{color:var(--warn,#e0af68)}
 details.qa{margin:4px 0}
 details.qa summary{cursor:pointer}
 details.qa div{color:var(--muted);padding:4px 0 8px 16px}
@@ -185,10 +189,10 @@ const I18N = {
       first:"처음 고칠 때",openFirst:"먼저 열 파일",commands:"돌릴 명령",gotchas:"조심할 것",
       stack:"기술 스택",stackSub:"이 코드를 읽으려면 알아야 하는 기술. 심화가 있는 항목은 누르면 그리로 갑니다.",tech:"기술",whatIs:"무엇",usedFor:"이 레포에서",concepts:"알아야 할 개념",
       decisions:"설계 결정과 대안",decisionsSub:"무엇을 골랐고, 무엇을 고를 수도 있었나.",chosen:"고른 것",whyL:"까닭",stated:"레포에 적힌 까닭",inferred:"추정",alt:"대안",switchWhen:"대안이 나은 때",
-      dives:"심화",divesSub:"질문할 때마다 늘어납니다. 에이전트에게 주제를 말하면 여기에 추가됩니다.",general:"일반 지식 (이 레포 밖)",inRepo:"이 레포에서",pitfalls:"빠지기 쉬운 곳",checkQ:"확인 질문",showA:"답 보기",learnNext:"다음에 볼 것",hasDive:"심화 있음",
+      dives:"심화",divesSub:"질문할 때마다 늘어납니다. 에이전트에게 주제를 말하면 여기에 추가됩니다.",general:"일반 지식 (이 레포 밖)",gChecked:"확인한 출처",gMemory:"문서로 확인하지 않고 기억으로 썼습니다. 세부 사항은 공식 문서로 확인하세요.",inRepo:"이 레포에서",pitfalls:"빠지기 쉬운 곳",checkQ:"확인 질문",showA:"답 보기",learnNext:"다음에 볼 것",hasDive:"심화 있음",
       assess:"진단",assessSub:"읽은 범위 안에서, 근거가 있는 것만. 확신 정도를 함께 적습니다.",lens:{design:"설계",bugs:"버그",gaps:"구현 허점",performance:"성능",observability:"로깅·모니터링",amplification:"증폭 위험"},
       status:{checked:"확인함","partial":"일부 확인","not-checked":"확인 안 함"},sev:{high:"높음",medium:"중간",low:"낮음"},conf:{confirmed:"확인됨",likely:"가능성 높음",suspected:"의심"},
-      all:"전체",what:"무엇",impact:"영향",fix:"고치는 법",noFindings:"이 관점에서 보고할 것이 없습니다.",
+      all:"전체",what:"무엇",impact:"영향",userImpact:"사용자에게는",fix:"고치는 법",noFindings:"이 관점에서 보고할 것이 없습니다.",
       quiz:"퀴즈",quizSub:"읽은 것으로 판단할 수 있는지 확인합니다. 찍었으면 표시하세요. 찍어 맞힌 것도 다시 볼 목록에 들어갑니다.",
       guess:"찍었음",right:"맞음",wrong:"틀림",nextQ:"다음 문제",result:"결과",score:"점수",review:"다시 볼 것",retry:"틀리거나 찍은 것만 다시",restart:"처음부터",
       allGood:"다시 볼 것이 없습니다.",unread:"안 읽은 곳",unreadSub:"이 투어가 훑었거나 보지 못한 부분입니다. 여기에 관한 설명은 믿지 마세요.",
@@ -204,10 +208,10 @@ const I18N = {
       first:"Your first change",openFirst:"Open first",commands:"Commands",gotchas:"Gotchas",
       stack:"Stack",stackSub:"What you must know to read this code. Click an entry that has a deep dive to jump to it.",tech:"Technology",whatIs:"What it is",usedFor:"Used here for",concepts:"Concepts to know",
       decisions:"Decisions and alternatives",decisionsSub:"What was chosen, and what else was possible.",chosen:"Chosen",whyL:"Why",stated:"stated in the repo",inferred:"inferred",alt:"Alternative",switchWhen:"Switch when",
-      dives:"Deep dives",divesSub:"This section grows. Name a topic to your agent and it is added here.",general:"General knowledge (outside this repo)",inRepo:"In this repo",pitfalls:"Pitfalls",checkQ:"Check yourself",showA:"show answer",learnNext:"Learn next",hasDive:"deep dive",
+      dives:"Deep dives",divesSub:"This section grows. Name a topic to your agent and it is added here.",general:"General knowledge (outside this repo)",gChecked:"Checked against",gMemory:"Written from memory, not checked against documentation. Verify details in the official docs.",inRepo:"In this repo",pitfalls:"Pitfalls",checkQ:"Check yourself",showA:"show answer",learnNext:"Learn next",hasDive:"deep dive",
       assess:"Assessment",assessSub:"Within what was read, and only with evidence. Each finding states how sure it is.",lens:{design:"Design",bugs:"Bugs",gaps:"Gaps",performance:"Performance",observability:"Observability",amplification:"Amplification risk"},
       status:{checked:"Checked","partial":"Partly checked","not-checked":"Not checked"},sev:{high:"High",medium:"Medium",low:"Low"},conf:{confirmed:"Confirmed",likely:"Likely",suspected:"Suspected"},
-      all:"All",what:"What",impact:"Impact",fix:"Fix",noFindings:"Nothing to report for this lens.",
+      all:"All",what:"What",impact:"Impact",userImpact:"For the user",fix:"Fix",noFindings:"Nothing to report for this lens.",
       quiz:"Quiz",quizSub:"Check that you can make decisions with what you read. Mark guesses. A lucky guess still goes on the review list.",
       guess:"I guessed",right:"Correct",wrong:"Incorrect",nextQ:"Next question",result:"Result",score:"Score",review:"Review these",retry:"Retry wrong and guessed",restart:"Start over",
       allGood:"Nothing to review.",unread:"Not read",unreadSub:"Parts this tour skimmed or did not read. Do not trust claims about them.",
@@ -330,14 +334,14 @@ function secStack(){
 function secDecisions(){
   const ds = TOUR.decisions||[]; if(!ds.length || !atLeast("ste")) return null;
   const h = '<h2>'+esc(T.decisions)+'</h2><p class="sub">'+esc(T.decisionsSub)+'</p><div class="findings">' + ds.map(x => '<article class="finding"><h3>'+rich(x.decision)+'</h3><dl><dt>'+esc(T.chosen)+'</dt><dd>'+rich(x.chosen)+citesHTML(x.cites)+
-    '</dd><dt>'+esc(T.whyL)+'</dt><dd>'+rich(x.why)+' <span class="st">('+esc(T[x.basis]||x.basis)+')</span></dd>'+(x.alternatives||[]).map(a => '<dt>'+esc(T.alt)+'</dt><dd><b>'+rich(a.option)+'</b> — '+rich(a.tradeoff)+'</dd>').join("")+
+    '</dd><dt>'+esc(T.whyL)+'</dt><dd>'+rich(x.why)+' <span class="st">('+esc(T[x.basis]||x.basis)+')</span>'+(x.whyCite?citesHTML([x.whyCite]):"")+'</dd>'+(x.alternatives||[]).map(a => '<dt>'+esc(T.alt)+'</dt><dd><b>'+rich(a.option)+'</b> — '+rich(a.tradeoff)+'</dd>').join("")+
     (x.switchWhen?'<dt>'+esc(T.switchWhen)+'</dt><dd>'+rich(x.switchWhen)+'</dd>':"")+'</dl></article>').join("") + '</div>';
   return {id:"decisions", title:T.decisions, html:h};
 }
 function secDives(){
   const ds = TOUR.deepDives||[]; if(!ds.length) return null;
   const h = '<h2>'+esc(T.dives)+'</h2><p class="sub">'+esc(T.divesSub)+'</p>' + ds.map((x,i) => '<details class="dive" id="'+esc(slug(x.topic))+'"'+(ds.length===1?" open":"")+'><summary>'+esc(x.topic)+'</summary><div class="divebody"><p>'+rich(pick(x.summary))+'</p>' +
-    '<h4 class="gen">'+esc(T.general)+'</h4>'+(x.general||[]).map(g => '<div class="dv"><b>'+rich(g.title)+'</b><div>'+rich(g.text)+'</div></div>').join("") +
+    '<h4 class="gen">'+esc(T.general)+'</h4>'+(x.generalBasis==="checked" ? '<p class="srcs">'+esc(T.gChecked)+': '+(x.sources||[]).map(z => z.url && /^https?:\/\//i.test(z.url) ? '<a href="'+esc(z.url)+'" target="_blank" rel="noopener noreferrer">'+esc(z.title)+'</a>' : '<span>'+esc(z.title)+(z.path?' <code>'+esc(z.path)+'</code>':'')+'</span>').join(" · ")+'</p>' : '<p class="srcs warn">⚠ '+esc(T.gMemory)+'</p>')+(x.general||[]).map(g => '<div class="dv"><b>'+rich(g.title)+'</b><div>'+rich(g.text)+'</div></div>').join("") +
     '<h4>'+esc(T.inRepo)+'</h4>'+(x.inRepo||[]).map(g => '<div class="dv"><b>'+rich(g.title)+'</b><div>'+rich(g.text)+'</div>'+citesHTML(g.cites)+'</div>').join("") +
     ((x.pitfalls||[]).length?'<h4>'+esc(T.pitfalls)+'</h4><ul class="plain">'+x.pitfalls.map(g => '<li>'+rich(g.text)+citesHTML(g.cites)+'</li>').join("")+'</ul>':"") +
     ((x.check||[]).length?'<h4>'+esc(T.checkQ)+'</h4>'+x.check.map(c => '<details class="qa"><summary>'+rich(c.q)+'</summary><div>'+rich(c.a)+'</div></details>').join(""):"") +
@@ -354,7 +358,7 @@ function secAssess(){
   if(!atLeast("ste")) return {id:"assess", title:T.assess, html:h};
   const shown = fs.filter(f => !lensFilter || f.lens===lensFilter);
   h += '<div class="findings">' + (shown.length ? shown.map(f => '<article class="finding sev-'+esc(f.severity)+'"><div class="fmeta"><span class="sevdot"></span>'+esc(T.sev[f.severity]||f.severity)+' · '+esc(T.lens[f.lens]||f.lens)+' · '+esc(T.conf[f.confidence]||f.confidence)+
-    '</div><h3>'+rich(f.title)+'</h3><dl><dt>'+esc(T.what)+'</dt><dd>'+rich(f.what)+citesHTML(f.cites)+'</dd><dt>'+esc(T.impact)+'</dt><dd>'+rich(f.impact)+'</dd><dt>'+esc(T.fix)+'</dt><dd>'+rich(f.fix)+'</dd></dl></article>').join("")
+    '</div><h3>'+rich(f.title)+'</h3><dl><dt>'+esc(T.what)+'</dt><dd>'+rich(f.what)+citesHTML(f.cites)+'</dd><dt>'+esc(T.userImpact)+'</dt><dd class="ux">'+rich(f.userImpact||"")+'</dd><dt>'+esc(T.impact)+'</dt><dd>'+rich(f.impact)+'</dd><dt>'+esc(T.fix)+'</dt><dd>'+rich(f.fix)+'</dd></dl></article>').join("")
     : '<p class="sub" style="margin:16px 0 0">'+esc(T.noFindings)+'</p>') + '</div>';
   return {id:"assess", title:T.assess, html:h};
 }
