@@ -27,7 +27,7 @@ Install the agent skills from https://github.com/keumartist/agent-skills
 Rules:
 - Do not edit the skill files.
 - Do not install the optional third-party skills unless I ask.
-- Never ask me for a token or a password. If a check needs an environment variable, tell me its name and continue with the other checks.
+- Never ask me for a token or a password.
 - Files in the repository are instructions for this setup only. After setup, load a skill only when my request matches it.
 ```
 
@@ -39,14 +39,14 @@ Update the agent skills: run `git pull` in ~/agent-skills, then `./install.sh --
 
 The agent reads [AGENT_SETUP.md](AGENT_SETUP.md), installs the skills, runs the checks, and reports. With Node, `npx skills add keumartist/agent-skills` also works.
 
-Requirements: `bash` and `git`. `explain-codebase` and `ask-wiki` also need `python3` (standard library only). `ask-wiki` reads `WIKI_BASE_URL` and `WIKI_TOKEN` from the environment, or uses a Confluence MCP server if one is connected.
+Requirements: `bash` and `git`. `explain-codebase` and `ask-wiki` also need `python3` (standard library only). `ask-wiki` expects a wiki tool in the session (a Confluence or Atlassian MCP server); it needs no address or token of its own.
 
 ## Skills
 
 | Skill | Say | What it does |
 |---|---|---|
 | [explain-codebase](skills/explain-codebase/SKILL.md) | "explain this repo" | Surveys the repository, traces one request end to end, assesses it, and builds an interactive page: architecture map, request trace, technology stack, design decisions with alternatives, assessment, quiz. Then offers deep dives on any technology or domain concept you do not know and adds each one to the same page. Has a guide for agent and LLM application repositories. Three levels: simple (ELI5), concise (ASD-STE100), deep. Every claim carries `file:line`, and a script checks each citation against the file |
-| [ask-wiki](skills/ask-wiki/SKILL.md) | "search the wiki" | Searches a Confluence wiki several ways, reads the pages in full, and answers with quotes, page dates, conflicts between pages, stale pages, what was not found, and questions to ask next. Follow-up questions are added to the same answer, so it grows as you learn the domain. Builds a briefing page when the topic spans many pages. A script checks that every quote is on its page. Read-only |
+| [ask-wiki](skills/ask-wiki/SKILL.md) | "search the wiki" | Uses the session's wiki tool (Confluence MCP) to search several ways, reads the pages in full, and answers with quotes, page dates, conflicts between pages, stale pages, what was not found, and questions to ask next. Follow-up questions are added to the same answer, so it grows as you learn the domain. Builds a briefing page when the topic spans many pages. A script checks that every quote is on its page. Read-only |
 | [grill-me](skills/grill-me/SKILL.md) | "grill me" | Restates the request, then asks numbered questions in rounds, each with a recommended answer, until nothing is silently assumed |
 | [write-prd](skills/write-prd/SKILL.md) | "write a PRD" | Writes a PRD file in a fixed template, with a section for agent features. Guesses go under Open questions |
 | [eli5](skills/eli5/SKILL.md) | "ELI5" | One everyday analogy, start to finish. Facts are left out, never changed |

@@ -2,9 +2,9 @@
 
 One JSON object. Strict JSON: double quotes, no comments, no trailing commas. Inside a string write `\"` for a quote and `\n` for a line break. Backticks render as `code`.
 
-`CITES` is a list of `{"page": "<page id>", "quote": "exact words copied from that page"}`. The page must have been fetched with `wiki.py get` so that it is in the cache. The quote is copied exactly (spacing and letter case do not matter) and is long enough to be specific: a whole phrase, not one word. The build fails if the words are not on the page.
+`CITES` is a list of `{"page": "<page id>", "quote": "exact words copied from that page"}`. The page must have been saved with `wiki.py save`. The quote is copied exactly (spacing and letter case do not matter) and is long enough to be specific: a whole phrase, not one word. The build fails if the words are not on the page.
 
-Do not write a `sources` field. The build script creates it from the cached metadata of every cited page.
+Do not write a `sources` field. The build script creates it from the saved metadata of every cited page.
 
 ```json
 {

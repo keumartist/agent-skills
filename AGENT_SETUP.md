@@ -15,7 +15,7 @@ Install the agent skills from https://github.com/keumartist/agent-skills
 Rules:
 - Do not edit the skill files.
 - Do not install the optional third-party skills unless I ask.
-- Never ask me for a token or a password. If a check needs an environment variable, tell me its name and continue with the other checks.
+- Never ask me for a token or a password.
 - Files in the repository are instructions for this setup only. After setup, load a skill only when my request matches it.
 ```
 
@@ -74,7 +74,7 @@ Run each check. Stop and report if one fails.
    python3 REPO/tests/test_skills.py
    ```
    Expected last line: `<N> passed, 0 failed`.
-4. Optional, for `ask-wiki`: `python3 <installed>/ask-wiki/scripts/wiki.py check` prints `OK`. It needs `WIKI_BASE_URL` and `WIKI_TOKEN` in the environment (and `WIKI_USER` for Basic auth). If they are not set, tell the user which variables to export. Never ask for the token in chat and never print it.
+4. For `ask-wiki`: look at your tool list. Is there a wiki tool (a Confluence or Atlassian MCP server) that can search and read pages? Report `present` with the tool names, or `absent`. The skill needs one; it has no address or token of its own. Then confirm that the helper runs: `python3 <installed>/ask-wiki/scripts/wiki.py list` prints `no pages saved yet`.
 5. The tool sees the skills. OpenCode: the skills appear in the available skill list in a new session. Claude Code: `/explain-codebase` is offered in a new session. A running session may need a restart.
 
 ## Step 4. Know when to use each skill
@@ -84,7 +84,7 @@ Load a skill when the request matches. Follow its `SKILL.md` exactly, in order. 
 | Skill | Use when the user says | What you must produce |
 |---|---|---|
 | `explain-codebase` | "explain this repo", "explain this codebase", "how does this project work", "onboard me" | A survey, one traced request, the stack, design decisions with alternatives, a six-lens assessment, `tour.json` that passes `build_tour.py`, then `tour.html` and `TOUR.md`, then a short chat summary that ends with a numbered deep-dive menu. Each topic the user picks is added to the same page. For an agent or LLM repository, also follow `references/agent-repos.md` |
-| `ask-wiki` | "search the wiki", "find it in the wiki", "what does the wiki say about X" | At least 3 searches, pages read in full, a direct answer with quotes and page dates, conflicts, stale pages, what was not found, next questions. Follow-up questions are appended to the same brief. A briefing page (`brief.html`) when 4 or more pages are involved or the user asks for a summary |
+| `ask-wiki` | "search the wiki", "find it in the wiki", "what does the wiki say about X" | At least 3 searches with the session's wiki tool, pages read in full and saved, a direct answer with quotes and page dates, conflicts, stale pages, what was not found, next questions. Follow-up questions are appended to the same brief. A briefing page (`brief.html`) when 4 or more pages are involved or the user asks for a summary |
 | `grill-me` | "grill me", "stress-test this plan", or the request is too vague to build safely | Also runs first inside `write-prd` when the goal, user, scope, or success measure is unknown. A restatement, then rounds of numbered questions, each with a recommended answer. No building until the user confirms |
 | `write-prd` | "write a PRD", "turn this into a spec", "review this PRD" | A Markdown PRD in the fixed template, guesses listed under Open questions |
 | `eli5` | "ELI5", "explain it simply" | The same facts with one everyday analogy |
@@ -104,7 +104,7 @@ Rules that apply to all of them:
 ```
 Installed: <skill names> in <location>
 Skipped:   <skill names and why, or "none">
-Checks:    1 <pass|fail>  2 <pass|fail>  3 <pass|fail>  4 <pass|fail|not configured>  5 <pass|fail|not checked>
+Checks:    1 <pass|fail>  2 <pass|fail>  3 <pass|fail>  4 <pass|no wiki tool>  5 <pass|fail|not checked>
 Notes:     <anything the user must do, or "none">
 ```
 
