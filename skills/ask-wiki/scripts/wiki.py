@@ -278,6 +278,30 @@ def cmd_build(a):
             errs.append(f'timeline[{i}]: needs "date" and "event"')
             continue
         cites(t.get("cites"), f"timeline[{i}]")
+    seen_q = set()
+    for i, fu in enumerate(b.get("followUps") or []):
+        w = f"followUps[{i}]"
+        if not isinstance(fu, dict) or not fu.get("question") or not fu.get("answer"):
+            errs.append(f'{w}: needs "question" and "answer"')
+            continue
+        if fu["question"] in seen_q:
+            errs.append(f'{w}: duplicate question; extend the earlier entry instead')
+        seen_q.add(fu["question"])
+        fps = fu.get("points")
+        bg = fu.get("background") or []
+        if not isinstance(fps, list) or (not fps and not bg):
+            errs.append(f'{w}: needs "points" (facts from wiki pages, each with cites) or "background" (general knowledge)')
+            fps = []
+        for j, p in enumerate(fps):
+            if not isinstance(p, dict) or not p.get("title") or not p.get("text"):
+                errs.append(f'{w}.points[{j}]: needs "title" and "text"')
+                continue
+            cites(p.get("cites"), f"{w}.points[{j}]")
+        for j, p in enumerate(bg):
+            if not isinstance(p, dict) or not p.get("title") or not p.get("text"):
+                errs.append(f'{w}.background[{j}]: needs "title" and "text"')
+            elif p.get("cites"):
+                errs.append(f'{w}.background[{j}]: background is general knowledge and takes no cites; a fact from a wiki page belongs in "points"')
     for i, g in enumerate(b.get("glossary") or []):
         if not isinstance(g, dict) or not g.get("term") or not g.get("meaning"):
             errs.append(f'glossary[{i}]: needs "term" and "meaning"')

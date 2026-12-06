@@ -53,6 +53,7 @@ Do not write a `sources` field. The build script creates it from the cached meta
 | `points` | 1 to 9. `title`, `text`, `cites` (1 or more). The facts the answer rests on |
 | `details` | optional. Same shape. Collapsed on the page. Steps, numbers, exceptions |
 | `conflicts` | optional. `topic`, `a` and `b` (each `claim` + `cites`), `verdict` |
+| `followUps` | optional; grows with each follow-up question and is never trimmed. `question` (unique), `answer`, `points` (`title`, `text`, `cites`), optional `background` (`title`, `text`, no cites: general knowledge that is not from the wiki, shown under its own label) |
 | `timeline` | optional. `date`, `event`, `cites` |
 | `glossary` | optional. `term`, `meaning` |
 | `notFound` | required list, may be empty. Sub-questions the wiki did not answer |

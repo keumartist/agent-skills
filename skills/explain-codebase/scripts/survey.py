@@ -41,7 +41,7 @@ ENTRY_NAMES = re.compile(
     r"^(main|index|app|server|cli|__main__|manage|wsgi|asgi|program|bootstrap|entry|start|run)\.[A-Za-z]+$", re.I
 )
 ENTRY_DIRS = ("cmd/", "bin/", "apps/", "services/", "functions/", "pages/api/", "app/api/", "routes/", "handlers/")
-SECRET_LIKE = re.compile(r"(^|/)(\.env(\..*)?|.*\.pem|.*\.key|id_rsa.*|.*credentials.*|.*secret.*)$", re.I)
+SECRET_LIKE = re.compile(r"(^|/)(\.env(\..*)?|[^/]*\.(pem|key|p12|pfx|keystore)|id_rsa[^/]*|[^/]*(credentials?|secrets?)[^/]*\.(json|ya?ml|txt|ini|env|toml|properties))$", re.I)
 TEST_HINT = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(\.|_)(test|spec)\.[a-z]+$|_test\.go$", re.I)
 IMPORT_RES = [
     re.compile(r"""(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]"""),
@@ -51,6 +51,21 @@ IMPORT_RES = [
     re.compile(r"""^\s*(?:import\s+)?(?:[\w\.]+\s+)?"([\w\./\-]+)"\s*$""", re.M),  # Go import lines
     re.compile(r"""^\s*use\s+(crate::[\w:]+)""", re.M),
 ]
+
+
+TECH = {
+    "LLM / agents": ["anthropic", "openai", "langchain", "langgraph", "langsmith", "langfuse", "llama-index", "llama_index", "litellm",
+                     "ai-sdk", "@ai-sdk", "modelcontextprotocol", "fastmcp", "crewai", "autogen", "dspy", "transformers", "ollama",
+                     "bedrock", "vertexai", "google-genai", "tiktoken", "instructor", "pydantic-ai", "mastra", "opentelemetry"],
+    "Vector / search": ["pgvector", "pinecone", "qdrant", "weaviate", "chromadb", "milvus", "faiss", "elasticsearch", "opensearch"],
+    "Database": ["postgres", "psycopg", "asyncpg", "mysql", "sqlite", "mongodb", "mongoose", "redis", "dynamodb", "cassandra",
+                 "prisma", "sqlalchemy", "typeorm", "drizzle", "knex", "hibernate", "jpa", "mybatis", "alembic", "flyway"],
+    "Messaging / jobs": ["kafka", "rabbitmq", "amqp", "nats", "sqs", "pubsub", "celery", "bullmq", "temporal", "airflow", "sidekiq"],
+    "Web / API": ["fastapi", "flask", "django", "express", "nestjs", "koa", "hono", "next", "nuxt", "react", "vue", "svelte",
+                  "spring-boot", "ktor", "gin-gonic", "fiber", "actix", "axum", "rails", "graphql", "grpc", "trpc"],
+    "Infra / ops": ["docker", "kubernetes", "helm", "terraform", "pulumi", "prometheus", "grafana", "sentry", "datadog", "nginx"],
+}
+PROMPT_HINT = re.compile(r"(prompt|system[_-]?message|instructions|agents?|tools?|skills?)[^/]*\.(md|txt|ya?ml|j2|jinja|tmpl)$", re.I)
 
 
 def run(cmd, cwd):
@@ -170,6 +185,24 @@ def main():
             P(f"\n### {name} (first 40 lines)\n```")
             P("\n".join(read_text(p).splitlines()[:40]))
             P("```")
+
+    # technology signals (declared in manifests; confirm each one in the code)
+    blob = ""
+    for f in files:
+        if os.path.basename(f) in MANIFESTS or os.path.basename(f).startswith(("requirements", "docker-compose", "compose")):
+            if f.count("/") <= 3:
+                blob += read_text(os.path.join(root, f), 200_000).lower() + "\n"
+    hits_by = {k: sorted({t for t in v if t in blob}) for k, v in TECH.items()}
+    if any(hits_by.values()):
+        P("\n## Technology signals (found in manifests; confirm in the code before listing them in `stack`)")
+        for k, v in hits_by.items():
+            if v:
+                P(f"- {k}: " + ", ".join(v))
+    prompts = [f for f in files if PROMPT_HINT.search(f) and not any(x in f for x in ("node_modules/", ".github/"))]
+    if hits_by.get("LLM / agents") or len(prompts) >= 3:
+        P("\n## Agent and LLM signals -> read references/agent-repos.md")
+        for f in prompts[:20]:
+            P(f"- prompt or agent file: {f}")
 
     # docs
     P("\n## Docs to read first")

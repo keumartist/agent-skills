@@ -7,7 +7,7 @@
 <title>Codebase tour</title>
 <!-- Self-contained: no network requests, no external fonts, scripts, or styles. Do not add any. -->
 <style>
-/* Tokyo Night, flat. Type scale 12/13/14/16/20/28/40. Space scale 4/8/12/16/24/32/48/64. One accent. */
+/* Tokyo Night, flat. Type scale 13/14/15/17/22/30/44. Space scale 4/8/12/16/24/32/48/64. One accent. */
 :root{
   --bg:#16161e;--panel:#1a1b26;--ink:#c0caf5;--strong:#e4e9ff;--muted:#8089b3;--line:#2a2e42;
   --accent:#7dcfff;--accent-ink:#0f1420;--mark:#bb9af7;--soft:#1c2a3f;--good:#9ece6a;--bad:#f7768e;--code:#20222f;
@@ -17,44 +17,44 @@
 /*__FONT_FACE__*/
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 code,.mono{font-family:var(--mono);font-size:.875em}
 code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 b,strong{font-weight:600;color:var(--strong)}
-.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
 header.hero{padding:64px 0 32px}
-.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mark)}
-h1{font-size:clamp(28px,4.4vw,40px);font-weight:700;line-height:1.2;letter-spacing:-.02em;margin:16px 0 16px;color:var(--strong);text-wrap:balance}
-.lede{font-size:18px;line-height:1.6;max-width:64ch;margin:0;text-wrap:pretty}
-.src{color:var(--muted);font:12px var(--mono);margin-top:24px}
+.eyebrow{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mark)}
+h1{font-size:clamp(30px,4.4vw,44px);font-weight:700;line-height:1.2;letter-spacing:-.02em;margin:16px 0 16px;color:var(--strong);text-wrap:balance}
+.lede{font-size:20px;line-height:1.6;max-width:64ch;margin:0;text-wrap:pretty}
+.src{color:var(--muted);font:13px var(--mono);margin-top:24px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;height:48px}
 nav{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none}
-nav a{color:var(--muted);text-decoration:none;font-size:13px;white-space:nowrap}
+nav a{color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap}
 nav a:hover{color:var(--strong)}
 .seg{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{border:0;background:none;color:var(--muted);font:500 13px var(--sans);padding:4px 12px;cursor:pointer}
+.seg button{border:0;background:none;color:var(--muted);font:500 14px var(--sans);padding:4px 12px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 section{padding:48px 0;border-bottom:1px solid var(--line)}
 section:last-child{border-bottom:0}
-h2{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.01em;margin:0 0 8px;color:var(--strong)}
+h2{font-size:22px;font-weight:600;line-height:1.3;letter-spacing:-.01em;margin:0 0 8px;color:var(--strong)}
 h2:not(:first-child){margin-top:48px}
-.sub{color:var(--muted);margin:0 0 24px;font-size:14px;max-width:64ch}
-h3{font-size:16px;font-weight:600;line-height:1.4;margin:0 0 8px;color:var(--strong)}
+.sub{color:var(--muted);margin:0 0 24px;font-size:15px;max-width:64ch}
+h3{font-size:17px;font-weight:600;line-height:1.4;margin:0 0 8px;color:var(--strong)}
 button{font-family:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;font-size:15px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-table{width:100%;border-collapse:collapse;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
-th{font:500 12px var(--sans);color:var(--muted)}
+th{font:500 13px var(--sans);color:var(--muted)}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 .cites{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px;align-items:baseline}
-.cite{font:12px var(--mono);border:0;background:none;color:var(--accent);padding:0;cursor:pointer;overflow-wrap:anywhere;text-align:left}
+.cite{font:13px var(--mono);border:0;background:none;color:var(--accent);padding:0;cursor:pointer;overflow-wrap:anywhere;text-align:left}
 .cite:hover{text-decoration:underline}
-.quote{flex-basis:100%;font:12px/1.5 var(--mono);color:var(--muted);border-left:2px solid var(--line);padding-left:12px;margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.quote{flex-basis:100%;font:13px/1.5 var(--mono);color:var(--muted);border-left:2px solid var(--line);padding-left:12px;margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
 /* map */
 .map{position:relative}
 .map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -66,71 +66,87 @@ th{font:500 12px var(--sans);color:var(--muted)}
   border:1px solid var(--line);border-radius:8px;padding:12px 16px;cursor:pointer;transition:border-color .12s}
 .node:hover{border-color:var(--muted)}
 .node[aria-pressed=true],.node.live{border-color:var(--accent);background:var(--soft)}
-.node b{display:block;font-size:14px}
-.node span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
+.node b{display:block;font-size:15px}
+.node span{display:block;color:var(--muted);font-size:14px;line-height:1.5;margin-top:4px}
 .detail{margin-top:24px}
-.detail .paths{margin-top:12px;font-size:13px;color:var(--muted)}
-.flows{margin:12px 0 0;padding:0;list-style:none;font-size:13px}
+.detail .paths{margin-top:12px;font-size:14px;color:var(--muted)}
+.flows{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
 .flows li{padding:2px 0}
-.pill{display:inline-block;font:500 12px var(--mono);color:var(--mark);margin-right:8px}
+.pill{display:inline-block;font:500 13px var(--mono);color:var(--mark);margin-right:8px}
 /* trace */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tabs button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:4px 12px;font-size:13px;cursor:pointer}
+.tabs button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:4px 12px;font-size:14px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .lane{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.lane span{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:2px 8px;color:var(--muted)}
+.lane span{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:2px 8px;color:var(--muted)}
 .lane span.on{border-color:var(--accent);color:var(--accent)}
 .steps{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .steps li{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:12px 16px;cursor:pointer;color:var(--muted);border-bottom:1px solid var(--line)}
 .steps li:last-child{border-bottom:0}
-.steps li b{color:inherit;font-size:14px}
+.steps li b{color:inherit;font-size:15px}
 .steps li.on{background:var(--panel);color:var(--ink);box-shadow:inset 2px 0 0 var(--accent)}
 .steps li.on b{color:var(--strong)}
-.num{font:500 12px/1.9 var(--mono);color:var(--muted)}
+.num{font:500 13px/1.9 var(--mono);color:var(--muted)}
 .steps li.on .num{color:var(--accent)}
-.steps p{margin:4px 0 0;font-size:14px}
+.steps p{margin:4px 0 0;font-size:15px}
 .steps li:not(.on) .more{display:none}
-.progress{font:12px var(--mono);color:var(--muted);margin-left:8px}
+.progress{font:13px var(--mono);color:var(--muted);margin-left:8px}
 .ctl{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer}
+.btn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:8px 16px;font-size:14px;font-weight:500;cursor:pointer}
 .btn:hover:not(:disabled){border-color:var(--muted)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.35;cursor:default}
-input[type=search]{width:100%;max-width:360px;font:14px var(--sans);padding:8px 12px;border-radius:6px;border:1px solid var(--line);
+input[type=search]{width:100%;max-width:360px;font:15px var(--sans);padding:8px 12px;border-radius:6px;border:1px solid var(--line);
   background:var(--panel);color:var(--ink);margin-bottom:16px}
 input[type=search]::placeholder{color:var(--muted)}
 ul.plain{margin:0;padding-left:16px}
 ul.plain li{margin:4px 0}
+/* stack, deep dives */
+.chips{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px}
+.chips span{font:13px var(--mono);color:var(--mark)}
+.divelink{display:block;font:13px var(--mono);color:var(--accent);text-decoration:none;margin-top:4px}
+.divelink:hover{text-decoration:underline}
+details.dive{border:1px solid var(--line);border-radius:8px;margin-top:8px}
+details.dive>summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--strong)}
+details.dive[open]>summary{border-bottom:1px solid var(--line)}
+.divebody{padding:16px;font-size:15px}
+.divebody p{margin:0 0 8px}
+.divebody h4{font:500 13px var(--sans);color:var(--muted);margin:24px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.divebody h4.gen{color:var(--mark)}
+.dv{margin:0 0 12px}
+details.qa{margin:4px 0}
+details.qa summary{cursor:pointer}
+details.qa div{color:var(--muted);padding:4px 0 8px 16px}
 /* assessment */
 .lensrow{cursor:pointer}
 .lensrow:hover td,.lensrow.on td{background:var(--panel)}
 .lensrow.on td:first-child{box-shadow:inset 2px 0 0 var(--accent)}
-.st{font:12px var(--mono);color:var(--muted);white-space:nowrap}
+.st{font:13px var(--mono);color:var(--muted);white-space:nowrap}
 .st-checked{color:var(--good)}
 .findings{margin-top:24px;display:grid;gap:12px}
-.finding{border:1px solid var(--line);border-radius:8px;padding:16px;font-size:14px}
-.fmeta{font:12px var(--mono);color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.finding{border:1px solid var(--line);border-radius:8px;padding:16px;font-size:15px}
+.fmeta{font:13px var(--mono);color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .sevdot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
 .sev-high .sevdot{background:var(--bad)} .sev-medium .sevdot{background:#e0af68}
 .finding dl{display:grid;grid-template-columns:72px 1fr;gap:8px 16px;margin:12px 0 0}
-.finding dt{color:var(--muted);font-size:12px;line-height:1.9}
+.finding dt{color:var(--muted);font-size:13px;line-height:1.9}
 .finding dd{margin:0;min-width:0}
 /* quiz */
-.q{font-size:16px;font-weight:600;color:var(--strong);margin:8px 0 16px;max-width:60ch}
+.q{font-size:17px;font-weight:600;color:var(--strong);margin:8px 0 16px;max-width:60ch}
 .choices{display:grid;gap:8px}
-.choice{text-align:left;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:12px 16px;font-size:14px;cursor:pointer}
+.choice{text-align:left;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:12px 16px;font-size:15px;cursor:pointer}
 .choice:hover:not(:disabled){border-color:var(--muted)}
 .choice.right{border-color:var(--good);color:var(--good)}
 .choice.wrong{border-color:var(--bad);color:var(--bad)}
 .fb{margin-top:16px}
 .fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
-.guess{display:flex;align-items:center;gap:8px;margin-top:16px;color:var(--muted);font-size:13px}
+.guess{display:flex;align-items:center;gap:8px;margin-top:16px;color:var(--muted);font-size:14px}
 .guess input{accent-color:var(--accent)}
-footer{padding:32px 0 64px;color:var(--muted);font-size:12px}
+footer{padding:32px 0 64px;color:var(--muted);font-size:13px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--strong);color:var(--bg);padding:8px 16px;border-radius:6px;
-  font-size:13px;opacity:0;transition:opacity .15s;pointer-events:none}
+  font-size:14px;opacity:0;transition:opacity .15s;pointer-events:none}
 .toast.show{opacity:1}
-@media (max-width:640px){.wrap{padding:0 16px}header.hero{padding:40px 0 24px}section{padding:32px 0}nav{display:none}.bar .wrap{justify-content:flex-end}}
+@media (max-width:640px){.wrap{padding:0 16px}header.hero{padding:40px 0 24px}section{padding:32px 0}nav{display:none}.bar .wrap{justify-content:flex-end}.layer{margin-bottom:8px;gap:8px}.node{width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{:root{--bg:#fff;--panel:#fff;--ink:#24283b;--strong:#16161e;--muted:#5a6080;--line:#d5d8e5;--accent:#0f6fa8;--accent-ink:#fff;--mark:#6b3fc4;--soft:#f2f6fb;--code:#f1f2f7}
   .bar,.ctl,.tabs,#quiz{display:none}section{break-inside:avoid}}
@@ -162,11 +178,14 @@ const I18N = {
       analogy:"비유로 보면",part:"실제 부품",like:"비유",map:"전체 구조",mapSub:"상자를 누르면 그 부품이 하는 일과 코드 위치가 나옵니다. 화살표는 오가는 것을 뜻합니다.",
       pickNode:"상자를 하나 눌러 보세요.",where:"코드 위치",sends:"보내는 것",receives:"받는 것",
       trace:"요청 하나 따라가기",traceSub:"실제 요청 하나가 들어와서 나갈 때까지. 단계를 누르거나 버튼으로 넘기세요.",
-      prev:"이전",next:"다음",play:"자동 재생",stop:"멈춤",remember:"기억할 것",
+      prev:"이전",next:"다음",play:"자동 재생",stop:"멈춤",remember:"기억할 것",overview:"개요",
       codemap:"코드 지도",codemapSub:"\"X는 어디 있지?\"에 답합니다.",search:"찾기 (예: 인증, 설정, 라우팅)",want:"하고 싶은 일",look:"볼 곳",note:"메모",
       behaviors:"상황별 동작",when:"이럴 때",then:"이렇게 된다",invariants:"깨지지 않는 규칙",rule:"규칙",why:"까닭",
       glossary:"용어",cross:"공통 관심사",topic:"주제",how:"어떻게",
       first:"처음 고칠 때",openFirst:"먼저 열 파일",commands:"돌릴 명령",gotchas:"조심할 것",
+      stack:"기술 스택",stackSub:"이 코드를 읽으려면 알아야 하는 기술. 심화가 있는 항목은 누르면 그리로 갑니다.",tech:"기술",whatIs:"무엇",usedFor:"이 레포에서",concepts:"알아야 할 개념",
+      decisions:"설계 결정과 대안",decisionsSub:"무엇을 골랐고, 무엇을 고를 수도 있었나.",chosen:"고른 것",whyL:"까닭",stated:"레포에 적힌 까닭",inferred:"추정",alt:"대안",switchWhen:"대안이 나은 때",
+      dives:"심화",divesSub:"질문할 때마다 늘어납니다. 에이전트에게 주제를 말하면 여기에 추가됩니다.",general:"일반 지식 (이 레포 밖)",inRepo:"이 레포에서",pitfalls:"빠지기 쉬운 곳",checkQ:"확인 질문",showA:"답 보기",learnNext:"다음에 볼 것",hasDive:"심화 있음",
       assess:"진단",assessSub:"읽은 범위 안에서, 근거가 있는 것만. 확신 정도를 함께 적습니다.",lens:{design:"설계",bugs:"버그",gaps:"구현 허점",performance:"성능",observability:"로깅·모니터링",amplification:"증폭 위험"},
       status:{checked:"확인함","partial":"일부 확인","not-checked":"확인 안 함"},sev:{high:"높음",medium:"중간",low:"낮음"},conf:{confirmed:"확인됨",likely:"가능성 높음",suspected:"의심"},
       all:"전체",what:"무엇",impact:"영향",fix:"고치는 법",noFindings:"이 관점에서 보고할 것이 없습니다.",
@@ -178,11 +197,14 @@ const I18N = {
       analogy:"An analogy",part:"Real part",like:"Is like",map:"Architecture",mapSub:"Click a box to see what it does and where its code lives. Arrows show what flows between parts.",
       pickNode:"Click a box.",where:"Code",sends:"Sends",receives:"Receives",
       trace:"Follow one request",traceSub:"One real request from entry to exit. Click a step or use the buttons.",
-      prev:"Back",next:"Next",play:"Autoplay",stop:"Stop",remember:"Remember",
+      prev:"Back",next:"Next",play:"Autoplay",stop:"Stop",remember:"Remember",overview:"Overview",
       codemap:"Code map",codemapSub:"Answers \"where is X?\"",search:"Filter (e.g. auth, config, routing)",want:"I want to…",look:"Look at",note:"Note",
       behaviors:"Behaviors",when:"When",then:"Then",invariants:"Invariants",rule:"Rule",why:"Why",
       glossary:"Glossary",cross:"Cross-cutting concerns",topic:"Topic",how:"How",
       first:"Your first change",openFirst:"Open first",commands:"Commands",gotchas:"Gotchas",
+      stack:"Stack",stackSub:"What you must know to read this code. Click an entry that has a deep dive to jump to it.",tech:"Technology",whatIs:"What it is",usedFor:"Used here for",concepts:"Concepts to know",
+      decisions:"Decisions and alternatives",decisionsSub:"What was chosen, and what else was possible.",chosen:"Chosen",whyL:"Why",stated:"stated in the repo",inferred:"inferred",alt:"Alternative",switchWhen:"Switch when",
+      dives:"Deep dives",divesSub:"This section grows. Name a topic to your agent and it is added here.",general:"General knowledge (outside this repo)",inRepo:"In this repo",pitfalls:"Pitfalls",checkQ:"Check yourself",showA:"show answer",learnNext:"Learn next",hasDive:"deep dive",
       assess:"Assessment",assessSub:"Within what was read, and only with evidence. Each finding states how sure it is.",lens:{design:"Design",bugs:"Bugs",gaps:"Gaps",performance:"Performance",observability:"Observability",amplification:"Amplification risk"},
       status:{checked:"Checked","partial":"Partly checked","not-checked":"Not checked"},sev:{high:"High",medium:"Medium",low:"Low"},conf:{confirmed:"Confirmed",likely:"Likely",suspected:"Suspected"},
       all:"All",what:"What",impact:"Impact",fix:"Fix",noFindings:"Nothing to report for this lens.",
@@ -242,7 +264,7 @@ function secOverview(){
     h += '<h2>'+esc(T.remember)+'</h2><div class="grid2" style="margin-top:16px">' +
       TOUR.remember.map((r,i) => '<div class="card"><span class="pill">'+(i+1)+'</span>'+rich(pick(r))+'</div>').join("") + "</div>";
   }
-  return h ? {id:"overview", title:T.remember, html:h} : null;
+  return h ? {id:"overview", title:T.overview, html:h} : null;
 }
 function secMap(){
   const layers = {}; TOUR.components.forEach(c => (layers[c.layer||0] = layers[c.layer||0] || []).push(c));
@@ -295,6 +317,32 @@ function secRules(){
   if((TOUR.glossary||[]).length) h += '<h2>'+esc(T.glossary)+'</h2><div class="grid2" style="margin-top:16px">' +
     TOUR.glossary.map(g => '<div class="card"><b>'+esc(g.term)+'</b><div>'+rich(g.meaning)+'</div></div>').join("") + "</div>";
   return h ? {id:"rules", title:T.behaviors, html:h} : null;
+}
+const slug = x => "dive-" + String(x).toLowerCase().replace(/[^a-z0-9가-힣]+/g, "-");
+const diveFor = name => (TOUR.deepDives||[]).find(d => d.topic.toLowerCase() === String(name).toLowerCase() || d.topic.toLowerCase().startsWith(String(name).toLowerCase()));
+function secStack(){
+  const st = TOUR.stack||[]; if(!st.length) return null;
+  const h = '<h2>'+esc(T.stack)+'</h2><p class="sub">'+esc(T.stackSub)+'</p><div class="tablewrap"><table><tr><th>'+esc(T.tech)+'</th><th>'+esc(T.whatIs)+'</th><th>'+esc(T.usedFor)+'</th></tr>' +
+    st.map(x => { const d = diveFor(x.name); return '<tr><td><b>'+esc(x.name)+'</b>'+(x.kind?'<div class="st">'+esc(x.kind)+'</div>':"")+(d?'<a class="divelink" href="#'+esc(slug(d.topic))+'">'+esc(T.hasDive)+' ↓</a>':"")+'</td><td>'+rich(pick(x.what))+'</td><td>'+rich(pick(x.here))+
+      ((x.concepts||[]).length && atLeast("ste") ? '<div class="chips">'+x.concepts.map(c => '<span>'+esc(c)+'</span>').join("")+'</div>' : "")+citesHTML(x.cites)+'</td></tr>'; }).join("") + '</table></div>';
+  return {id:"stack", title:T.stack, html:h};
+}
+function secDecisions(){
+  const ds = TOUR.decisions||[]; if(!ds.length || !atLeast("ste")) return null;
+  const h = '<h2>'+esc(T.decisions)+'</h2><p class="sub">'+esc(T.decisionsSub)+'</p><div class="findings">' + ds.map(x => '<article class="finding"><h3>'+rich(x.decision)+'</h3><dl><dt>'+esc(T.chosen)+'</dt><dd>'+rich(x.chosen)+citesHTML(x.cites)+
+    '</dd><dt>'+esc(T.whyL)+'</dt><dd>'+rich(x.why)+' <span class="st">('+esc(T[x.basis]||x.basis)+')</span></dd>'+(x.alternatives||[]).map(a => '<dt>'+esc(T.alt)+'</dt><dd><b>'+rich(a.option)+'</b> — '+rich(a.tradeoff)+'</dd>').join("")+
+    (x.switchWhen?'<dt>'+esc(T.switchWhen)+'</dt><dd>'+rich(x.switchWhen)+'</dd>':"")+'</dl></article>').join("") + '</div>';
+  return {id:"decisions", title:T.decisions, html:h};
+}
+function secDives(){
+  const ds = TOUR.deepDives||[]; if(!ds.length) return null;
+  const h = '<h2>'+esc(T.dives)+'</h2><p class="sub">'+esc(T.divesSub)+'</p>' + ds.map((x,i) => '<details class="dive" id="'+esc(slug(x.topic))+'"'+(ds.length===1?" open":"")+'><summary>'+esc(x.topic)+'</summary><div class="divebody"><p>'+rich(pick(x.summary))+'</p>' +
+    '<h4 class="gen">'+esc(T.general)+'</h4>'+(x.general||[]).map(g => '<div class="dv"><b>'+rich(g.title)+'</b><div>'+rich(g.text)+'</div></div>').join("") +
+    '<h4>'+esc(T.inRepo)+'</h4>'+(x.inRepo||[]).map(g => '<div class="dv"><b>'+rich(g.title)+'</b><div>'+rich(g.text)+'</div>'+citesHTML(g.cites)+'</div>').join("") +
+    ((x.pitfalls||[]).length?'<h4>'+esc(T.pitfalls)+'</h4><ul class="plain">'+x.pitfalls.map(g => '<li>'+rich(g.text)+citesHTML(g.cites)+'</li>').join("")+'</ul>':"") +
+    ((x.check||[]).length?'<h4>'+esc(T.checkQ)+'</h4>'+x.check.map(c => '<details class="qa"><summary>'+rich(c.q)+'</summary><div>'+rich(c.a)+'</div></details>').join(""):"") +
+    ((x.learnNext||[]).length?'<h4>'+esc(T.learnNext)+'</h4><ul class="plain">'+x.learnNext.map(g => '<li>'+rich(g)+'</li>').join("")+'</ul>':"") + '</div></details>').join("");
+  return {id:"dives", title:T.dives, html:h};
 }
 function secAssess(){
   const a = TOUR.assessment; if(!a) return null; const fs = (a.findings||[]).slice(); const rank = {high:0,medium:1,low:2};
@@ -356,7 +404,7 @@ function quizHTML(){
 function render(){
   document.getElementById("lede").innerHTML = rich(pick(TOUR.oneLiner));
   [...seg.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.level === level));
-  const secs = [secOverview(), secMap(), secTrace(), secCodeMap(), secRules(), secAssess(), secFirst(), secUnread()].filter(Boolean);
+  const secs = [secOverview(), secMap(), secTrace(), secStack(), secDives(), secCodeMap(), secRules(), secDecisions(), secAssess(), secFirst(), secUnread()].filter(Boolean);
   if((TOUR.quiz||[]).length) secs.push({id:"quiz", title:T.quiz, html:quizHTML()});
   main.innerHTML = secs.map(s => '<section id="'+s.id+'">'+s.html+"</section>").join("");
   document.getElementById("nav").innerHTML = secs.map(s => '<a href="#'+s.id+'">'+esc(s.title)+"</a>").join("");
@@ -365,14 +413,22 @@ function render(){
 function drawEdges(){
   const map = document.getElementById("mapbox"); if(!map) return; const g = map.querySelector("#edges"); const box = map.getBoundingClientRect();
   const liveComp = currentStep() ? currentStep().component : null; let d = "";
-  (TOUR.edges||[]).forEach(e => { const a = map.querySelector('[data-node="'+e.from+'"]'), b = map.querySelector('[data-node="'+e.to+'"]'); if(!a||!b) return;
-    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); let x1,y1,x2,y2,path;
-    const sameRow = Math.abs(ra.top - rb.top) < 10;
-    if(sameRow){ const ltr = ra.left < rb.left; x1 = (ltr?ra.right:ra.left)-box.left; x2 = (ltr?rb.left:rb.right)-box.left; y1 = y2 = ra.top+ra.height/2-box.top + (ltr?-8:8);
-      path = "M"+x1+" "+y1+"L"+x2+" "+y2; }
-    else { const down = ra.top < rb.top; x1 = ra.left+ra.width/2-box.left + (down?-10:10); x2 = rb.left+rb.width/2-box.left + (down?-10:10);
-      y1 = (down?ra.bottom:ra.top)-box.top; y2 = (down?rb.top:rb.bottom)-box.top; const my = (y1+y2)/2;
+  const nodes = [...map.querySelectorAll(".node")].map(n => ({id:n.dataset.node, r:n.getBoundingClientRect()}));
+  const rows = [...new Set(nodes.map(n => Math.round(n.r.top)))].sort((x,y)=>x-y); const rowOf = r => rows.indexOf(Math.round(r.top));
+  const stacked = rows.length === nodes.length && nodes.length > 2;   /* narrow screen: one box per row, arrows would only add noise */
+  if(!stacked) (TOUR.edges||[]).forEach(e => { const na = nodes.find(n => n.id===e.from), nb = nodes.find(n => n.id===e.to); if(!na||!nb) return;
+    const ra = na.r, rb = nb.r, ia = rowOf(ra), ib = rowOf(rb); let path;
+    const cx = r => r.left + r.width/2 - box.left, top = r => r.top - box.top, bot = r => r.bottom - box.top, mid = r => r.top + r.height/2 - box.top;
+    if(ia === ib){ const ltr = ra.left < rb.left; const y = mid(ra) + (ltr?-8:8);
+      path = "M"+((ltr?ra.right:ra.left)-box.left)+" "+y+"L"+((ltr?rb.left:rb.right)-box.left)+" "+y; }
+    else if(Math.abs(ia - ib) === 1){ const down = ia < ib, o = down?-10:10; const x1 = cx(ra)+o, x2 = cx(rb)+o, y1 = down?bot(ra):top(ra), y2 = down?top(rb):bot(rb), my = (y1+y2)/2;
       path = "M"+x1+" "+y1+"C"+x1+" "+my+" "+x2+" "+my+" "+x2+" "+y2; }
+    else { /* skips a row: go around the rows in between, never behind a box */
+      const lo = Math.min(ia, ib), hi = Math.max(ia, ib); const between = nodes.filter(n => { const i = rowOf(n.r); return i > lo && i < hi; });
+      const left = cx(rb) <= cx(ra); const edgeX = left ? Math.min(...between.map(n => n.r.left)) - box.left - 28 : Math.max(...between.map(n => n.r.right)) - box.left + 28;
+      const down = ia < ib; const x1 = (left?ra.left:ra.right) - box.left, y1 = mid(ra), x2 = cx(rb) + (left?-24:24), y2 = down?top(rb):bot(rb);
+      const yb = down ? Math.min(...between.map(n => n.r.bottom)) - box.top : Math.max(...between.map(n => n.r.top)) - box.top; const r = 14, s = down?1:-1;
+      path = "M"+x1+" "+y1+"L"+(edgeX+(left?r:-r))+" "+y1+"Q"+edgeX+" "+y1+" "+edgeX+" "+(y1+s*r)+"L"+edgeX+" "+(yb)+"C"+edgeX+" "+(yb+s*24)+" "+x2+" "+(y2-s*30)+" "+x2+" "+y2; }
     const on = selected && (e.from===selected || e.to===selected);
     d += '<path class="edge'+(on?" on":"")+'" d="'+path+'" marker-end="url(#ah)"><title>'+esc(e.label)+'</title></path>'; });
   g.innerHTML = d;

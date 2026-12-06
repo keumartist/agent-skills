@@ -11,8 +11,9 @@ A PRD says what to build and why, clearly enough that an engineer or a coding ag
 ## Step 1. Gather
 
 - Read what exists: the conversation, linked tickets, related code, earlier PRDs or ADRs in the repo. Use the repo's own vocabulary.
-- If the goal, the user, the scope boundary, or the success measure is unknown, do not invent it. Run the `grill-me` skill if it is available. If not, ask up to 5 numbered questions, each with a recommended answer, and wait.
-- If the user says "just draft it", write the draft and put every guess in **Open questions**, not in the body.
+- **Grill before you write.** Check four things: the goal, the user, the scope boundary (what is out), and the success measure. For each one that the conversation and the repo do not answer, ask. Use the `grill-me` skill if it is available; if not, ask up to 5 numbered questions, each with a recommended answer, and wait. Do not invent an answer.
+- If all four are already known, say so in one line and write. Do not ask questions for the sake of asking.
+- If the user says "just draft it" / "일단 써줘", skip the questions, write the draft, and put every guess in **Open questions**, not in the body.
 
 ## Step 2. Write
 

@@ -121,8 +121,14 @@ Build the page when the answer draws on 4 or more pages, when the user asks for 
 
 The page contains internal wiki content. Keep it in `.wiki/`. Do not commit it or upload it anywhere.
 
-## Follow-ups
+## Follow-ups: the answer grows
 
-- The user picks a next question: run the skill again from Step 1. Reuse cached pages; search again for anything new.
+The user learns a domain by asking one question after another. Treat every follow-up on the same topic as a deeper layer of the same answer, not as a new job.
+
+- **A deeper question, or a picked "Ask next" item**: run Steps 1 to 6 again for that question. Reuse cached pages and search again for anything new. Answer in chat in the same format, with new "Ask next" questions.
+- **Keep one growing page.** Append the follow-up to `followUps` in `.wiki/brief.json` (question, answer, points with quotes), add the new queries to `searches`, replace `next`, and rebuild. If there is no brief yet, create it from the first answer when the first follow-up arrives. Never remove earlier follow-ups. If a follow-up shows that an earlier statement was wrong, correct the earlier text and say so in chat.
+- **A term or concept the user does not know** ("정산이 뭐야", "SLO가 뭔데"): first look for the wiki's own definition and quote it in `points`. If general knowledge is needed as well, put it in `background`, which the page labels as not from the wiki. Never mix the two: the reader must be able to tell what the organization wrote from what you know.
+- **Offer it.** When an answer used terms or systems that a newcomer may not know, name 1 to 3 of them at the end of "Ask next" ("모르는 용어가 있으면 말해 주세요: 정산 배치, 대사(reconciliation)").
 - "Is that still current?": search with `order by lastmodified desc`, compare dates, report what changed.
 - "Who decided / why?": look for decision records, meeting notes around that date, and the page history author. Quote them.
+- A different topic: start a new brief. Move the old files to `.wiki/briefs/<short-name>/` first.

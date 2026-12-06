@@ -105,6 +105,66 @@ Source: github.com/vercel-labs/skills @ `71e158f`
 - Gotcha: `bin/cli.mjs`는 `dist/`를 import하므로 빌드 전에는 `pnpm dev`를 써야 한다
 - Gotcha: 공개 API 스냅숏(`__snapshots__/tsnapi`)이 있어 export를 바꾸면 빌드가 실패할 수 있다 (추정: `api:update` 스크립트 이름에서)
 
+## Stack
+
+| Technology | What it is | Used here for | Concepts |
+|---|---|---|---|
+| **Node.js + TypeScript** | JavaScript를 서버·터미널에서 실행하는 프로그램(Node.js)과, 타입을 붙인 JavaScript(TypeScript)입니다. | CLI 전체가 TypeScript로 쓰였고 Node.js 22.20 이상에서 돕니다. `package.json:160` | ES 모듈, async/await, npx |
+| **git CLI** | 코드 저장소를 내려받고 버전을 관리하는 명령줄 도구입니다. | 원격 저장소를 히스토리 없이(`--depth 1`) 임시 폴더로 받습니다. `src/sources/git.ts:371` | 얕은 클론(shallow clone), ref(브랜치·태그) |
+| **심볼릭 링크** | 다른 파일이나 폴더의 경로를 가리키는 작은 파일입니다. 바로가기와 비슷합니다. | 스킬 정본은 한 곳에만 두고, 에이전트별 폴더에는 정본을 가리키는 링크를 겁니다. `src/agents/installer.ts:314` | 상대 경로 링크, Windows junction, 링크 실패 시 대체 |
+| **Lock 파일** | 무엇을 어디서 설치했는지 적어 두는 기록 파일입니다. 같은 구성을 다시 만들 때 씁니다. | 프로젝트 설치는 `skills-lock.json`에, 전역 설치는 `.skill-lock.json`에 기록합니다. `src/lock/local.ts:14` | 재현 가능한 설치, 프로젝트 범위와 전역 범위 |
+| **nostics** | 오류를 코드가 붙은 '진단'으로 정의하는 라이브러리입니다. (이름과 import로 판단했습니다. 라이브러리 문서는 읽지 않았습니다.) | 사용자에게 보이는 오류를 `diagnostics.SKILLS_*` 형태로 한 파일에 정의합니다. `src/diagnostics.ts:2` | 오류 코드 |
+
+### Decision: 여러 에이전트 도구에 같은 스킬을 어떻게 둘 것인가?
+
+- Chosen: 정본을 `.agents/skills`에 한 번 쓰고, 각 에이전트 폴더에는 심볼릭 링크를 겁니다. `src/agents/installer.ts:443`
+- Why (inferred): 정본 하나만 바꾸면 모든 도구에 반영되고, 사본이 서로 달라지지 않습니다.
+- Alternative: **에이전트 폴더마다 복사** — 링크를 못 만드는 환경에서도 동작합니다. 대신 사본이 여러 벌이라 한 곳만 고치면 서로 달라집니다. 이 CLI도 `copy` 모드로 지원합니다.
+- Alternative: **모든 도구가 한 폴더만 읽게 하기** — 링크도 복사도 필요 없습니다. 대신 각 도구가 그 폴더를 읽어야 하므로 CLI가 정할 수 없습니다.
+- Switch when: 심볼릭 링크를 만들 수 없는 환경이면 복사가 낫습니다. 코드도 링크가 실패하면 복사로 넘어갑니다.
+
+### Decision: 원격 저장소의 스킬을 어떻게 가져올 것인가?
+
+- Chosen: `git clone --depth 1`로 임시 폴더에 받고, 설치가 끝나면 지웁니다. `src/sources/git.ts:371`
+- Why (inferred): 스킬 파일만 필요하고 히스토리는 필요 없습니다. git의 인증 설정을 그대로 씁니다.
+- Alternative: **압축 파일(tarball)이나 파일 단위 다운로드** — git이 없어도 되고 더 빠를 수 있습니다. 대신 호스팅 서비스마다 API와 인증을 따로 처리해야 합니다. 이 레포에도 GitHub용 blob 경로가 있으나 이 투어에서는 읽지 않았습니다.
+- Switch when: 대상이 한 호스팅 서비스로 고정되고 git 설치를 요구하기 어려울 때.
+
+### Decision: 설치한 스킬을 어떻게 기억할 것인가?
+
+- Chosen: lock 파일에 출처를 기록합니다. 프로젝트용과 전역용 파일이 따로 있습니다. `src/cli.ts:327`
+- Why (stated): `skills install`만 실행해도 lock 파일대로 복원할 수 있게 하려는 것입니다. 주석이 `npm install`과 같다고 적고 있습니다.
+- Alternative: **기록 없이 설치된 폴더를 훑기** — 파일이 하나 줄어듭니다. 대신 스킬이 어디서 왔는지 알 수 없어 복원과 업데이트를 못 합니다.
+- Switch when: 스킬을 한 번 복사하고 다시 관리하지 않는 용도라면 기록이 필요 없습니다.
+
+## Deep dive: 심볼릭 링크
+
+`createSymlink`는 링크 폴더 기준 상대 경로로 링크를 만듭니다. Windows에서는 `junction` 타입을 쓰고, 이때는 절대 경로를 대상으로 씁니다. 호출부는 링크 실패를 `false`로 받고 `source.writeTo(agentDir)`로 복사한 뒤 `symlinkFailed: true`를 돌려줍니다.
+
+**General knowledge (not from this repo)**
+
+- **심볼릭 링크란**: 내용 대신 '다른 경로'를 담은 파일입니다. 프로그램이 링크를 열면 운영체제가 그 경로로 대신 데려갑니다. 원본은 하나이고, 링크는 몇 개든 만들 수 있습니다.
+- **상대 경로 링크와 절대 경로 링크**: 링크에 담는 경로는 상대 경로일 수도, 절대 경로일 수도 있습니다. 상대 경로면 링크와 원본을 함께 옮겨도 링크가 유지됩니다. 절대 경로면 폴더를 옮길 때 링크가 끊어집니다.
+- **Windows의 junction**: Windows에서 일반 심볼릭 링크를 만들려면 보통 관리자 권한이나 개발자 모드가 필요합니다. junction은 폴더 전용 링크이고 그런 권한 없이 만들 수 있습니다. junction의 대상은 절대 경로여야 합니다.
+- **링크는 실패할 수 있다**: 파일 시스템이나 권한에 따라 링크 생성이 실패합니다. 원본을 지우면 링크는 남지만 가리키는 곳이 없습니다(끊어진 링크). 그래서 링크를 쓰는 프로그램은 실패했을 때의 길을 준비해야 합니다.
+
+**In this repo**
+
+- **정본에서 에이전트 폴더로 링크**: 정본 폴더(`canonicalDir`)를 쓴 다음, 에이전트 폴더(`agentDir`)에 정본을 가리키는 링크를 만듭니다. `src/agents/installer.ts:443`
+- **상대 경로를 쓰고, Windows에서는 junction**: 위의 '상대 경로 링크'와 'junction'이 그대로 코드에 있습니다. Windows가 아니면 상대 경로를, Windows면 junction과 절대 경로를 씁니다. `src/agents/installer.ts:311` `src/agents/installer.ts:312`
+- **실패하면 복사**: 링크 생성이 실패하면 같은 내용을 에이전트 폴더에 직접 쓰고, 결과에 `symlinkFailed: true`를 표시합니다. `src/agents/installer.ts:445`
+
+**Pitfalls**
+
+- 원본과 대상이 같은 폴더면 자기 자신을 덮어쓸 수 있습니다. 이 레포는 경로가 겹치면 설치를 건너뜁니다. `src/agents/installer.ts:402`
+- 정본을 지우면 에이전트 폴더의 링크가 끊어집니다. remove 명령이 링크까지 정리하는지는 이 투어에서 읽지 않았습니다. 
+
+**Check yourself**
+
+- 스킬을 Claude Code와 OpenCode 두 곳에 설치했습니다. `SKILL.md`를 한 번 고치면 몇 곳이 바뀝니까? → 링크가 성공했다면 정본 한 곳만 고치면 됩니다. 두 폴더는 모두 정본을 가리킵니다. 링크가 실패해 복사로 넘어간 폴더는 따로 고쳐야 합니다.
+- Windows에서는 왜 상대 경로를 쓰지 않습니까? → junction을 쓰기 때문입니다. junction의 대상은 절대 경로여야 합니다.
+- 결과에 `symlinkFailed: true`가 있으면 무슨 뜻입니까? → 링크를 만들지 못해 에이전트 폴더에 사본을 썼다는 뜻입니다.
+
 ## Assessment
 
 | Lens | Status | Verdict |

@@ -4,7 +4,7 @@ One JSON object. Strict JSON: double quotes, no comments, no trailing commas. In
 
 `TEXT` means a string. `LEVELS` means an object with all three of `eli5`, `ste`, `deep`.
 `CITES` means a list of `{"file": "repo/relative/path.ts", "line": 42, "end": 48, "quote": "exact text from that line"}`.
-`end` is optional. `quote` is a short exact copy of one line (or part of one line) inside `line..end`. The build script rejects a quote that is not there.
+`file`, `line`, and `quote` are all required. `end` is optional. `quote` is a short exact copy of one line (or part of one line) inside `line..end`; one line of slack is allowed on each side. The build script rejects a citation with no quote, and a quote that is not there.
 
 ```json
 {
@@ -54,6 +54,38 @@ One JSON object. Strict JSON: double quotes, no comments, no trailing commas. In
             "why": "AuthGuard rejects it. Refresh is the client's job. A redirect happens only in the web app, not the API.",
             "cites": [{"file": "src/auth/guard.ts", "line": 31, "quote": "throw new Unauthorized("}]}],
 
+  "stack": [
+    {"name": "Kafka", "kind": "messaging",
+     "what": "A log that services append events to and other services read from, each at its own pace.",
+     "here": "Carries order events from the API to the billing worker.",
+     "concepts": ["topic", "partition", "consumer group", "offset commit"],
+     "cites": [{"file": "src/events/producer.ts", "line": 14, "quote": "producer.send({ topic: 'orders'"}]}
+  ],
+
+  "decisions": [
+    {"decision": "How do the API and the billing worker communicate?",
+     "chosen": "Asynchronously, through a Kafka topic.",
+     "why": "Billing must not slow down or fail the checkout request.", "basis": "stated",
+     "alternatives": [
+       {"option": "Direct HTTP call", "tradeoff": "Simpler and immediately consistent, but checkout fails when billing is down."},
+       {"option": "Database outbox table polled by the worker", "tradeoff": "No broker to operate, but adds polling delay and load on the database."}],
+     "switchWhen": "At low volume with one team, the outbox table is enough.",
+     "cites": [{"file": "docs/adr/0003-async-billing.md", "line": 5, "quote": "must not block checkout"}]}
+  ],
+
+  "deepDives": [
+    {"topic": "Kafka",
+     "summary": {"eli5": "...", "ste": "...", "deep": "..."},
+     "general": [{"title": "Topic and partition", "text": "A topic is a named log. It is split into partitions; order is kept only inside one partition."},
+                 {"title": "Consumer group", "text": "Readers that share a group id split the partitions among themselves, so each event is handled once per group."}],
+     "inRepo": [{"title": "One topic, keyed by order id", "text": "All events of one order go to the same partition, so they stay in order.",
+                 "cites": [{"file": "src/events/producer.ts", "line": 14, "quote": "key: order.id"}]}],
+     "pitfalls": [{"text": "Committing the offset before the work is done loses events on a crash. This repo commits after the handler returns.",
+                   "cites": [{"file": "src/billing/consumer.ts", "line": 40, "quote": "await commitOffsets("}]}],
+     "check": [{"q": "Two billing workers run. Does each order event get billed twice?", "a": "No. They share the consumer group `billing`, so each partition is read by one of them."}],
+     "learnNext": ["Idempotent handlers", "Dead-letter topics"]}
+  ],
+
   "assessment": {
     "lenses": [
       {"lens": "design",        "status": "checked",     "summary": "Clear layers; one cycle between orders and billing."},
@@ -95,6 +127,13 @@ One JSON object. Strict JSON: double quotes, no comments, no trailing commas. In
 | `quiz` | 4 to 16. 3 or 4 `choices`. `answer` is the 0-based index. `why` + `cites` required. Vary the answer position |
 | `assessment.lenses` | required: exactly one entry for each of `design`, `bugs`, `gaps`, `performance`, `observability`, `amplification`. `status`: `checked`, `partial`, or `not-checked`. `summary`: one line (for `not-checked`, the reason) |
 | `assessment.findings` | list, may be empty. `lens` (one of the six), `severity` (`high`, `medium`, `low`), `confidence` (`confirmed`, `likely`, `suspected`), `title`, `what`, `impact`, `fix`, `cites` (1 or more). A lens with `not-checked` cannot have findings |
+| `stack` | required, 1 or more. `name`, `what`, `here`, `cites` (1 or more); `kind` and `concepts` optional |
+| `decisions` | required, 1 or more. `decision`, `chosen`, `why`, `basis` (`stated` or `inferred`), `alternatives` (1 or more `{option, tradeoff}`), `cites` (1 or more); `switchWhen` optional |
+| `deepDives` | optional; added on request and never removed. `topic` (unique), `summary` (LEVELS), `general` (1 or more `{title, text}`, no cites: it is general knowledge), `inRepo` (1 or more `{title, text, cites}`); optional `pitfalls` (`{text, cites?}`), `check` (`{q, a}`), `learnNext` |
 | `unread` | required list; `[]` only if you read everything in scope |
 
 Every path and citation is repo-relative. No absolute paths.
+
+## Warnings
+
+The script also prints warnings. They do not stop the build, but fix them: a quiz whose correct choice is much longer than the others, and a `meta.language` other than `ko` or `en` (labels fall back to English).

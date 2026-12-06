@@ -19,6 +19,7 @@ MARK = "/*__TOUR_DATA__*/null"
 FONT_MARK = "/*__FONT_FACE__*/"
 FONT = os.path.join(HERE, "..", "assets", "fonts", "PretendardVariable.woff2")
 LEVELS = ("eli5", "ste", "deep")
+REQUIRE_NEW = True
 errors, warnings = [], []
 
 
@@ -106,16 +107,17 @@ def check_cites(cites, where, repo, verify, required):
             err(w, f'"{f}" must be a repo-relative path')
             continue
         line, end = c.get("line"), c.get("end", c.get("line"))
-        if line is not None and (not isinstance(line, int) or line < 1):
-            err(w, '"line" must be a positive integer')
+        if not isinstance(line, int) or isinstance(line, bool) or line < 1:
+            err(w, '"line" is required and must be a positive integer')
+            continue
+        if not isinstance(c.get("quote"), str) or len(norm(c["quote"])) < 3:
+            err(w, '"quote" is required: copy a short exact piece of the cited line')
             continue
         if not verify:
             continue
         ls = lines_of(repo, f)
         if ls is None:
             err(w, f'file not found in repo: "{f}"')
-            continue
-        if line is None:
             continue
         if not isinstance(end, int) or end < line:
             err(w, '"end" must be an integer >= "line"')
@@ -125,14 +127,12 @@ def check_cites(cites, where, repo, verify, required):
             continue
         q = c.get("quote")
         if q:
-            lo, hi = max(0, line - 4), min(len(ls), end + 3)
+            lo, hi = max(0, line - 2), min(len(ls), end + 1)
             if norm(q) not in norm("\n".join(ls[lo:hi])):
                 found = [n + 1 for n, l in enumerate(ls) if norm(q) and norm(q) in norm(l)]
                 hint = f" The quote appears at line(s) {found[:5]}; fix \"line\"." if found else \
                     " The quote does not appear in the file; reopen the file and copy the text exactly."
-                err(w, f'quote not found near {f}:{line}.{hint}')
-        else:
-            warn(w, f'no "quote" for {f}:{line}; add a short exact snippet so the line can be verified')
+                err(w, f'quote not found at {f}:{line}.{hint}')
 
 
 def check_paths(paths, where, repo, verify):
@@ -303,6 +303,70 @@ def validate(t, repo, verify):
                 if not f.get(k):
                     err(w, f'"{k}" is required')
             check_cites(f.get("cites"), w, repo, verify, required=True)
+    stack = t.get("stack")
+    if not isinstance(stack, list) or not stack:
+        (err if REQUIRE_NEW else warn)("root", '"stack" is missing: list the technologies a newcomer must know (see references/deep-dives.md)')
+    for i, x in enumerate(stack or []):
+        w = f"stack[{i}]"
+        if not isinstance(x, dict) or not x.get("name") or not x.get("what") or not x.get("here"):
+            err(w, 'needs "name", "what" (what the technology is), and "here" (what this repo uses it for)')
+            continue
+        if not isinstance(x.get("concepts", []), list):
+            err(w, '"concepts" must be a list of strings')
+        check_cites(x.get("cites"), w, repo, verify, required=True)
+    decs = t.get("decisions")
+    if not isinstance(decs, list) or not decs:
+        (err if REQUIRE_NEW else warn)("root", '"decisions" is missing: record the main design choices with their alternatives')
+    for i, x in enumerate(decs or []):
+        w = f"decisions[{i}]"
+        if not isinstance(x, dict):
+            err(w, "must be an object")
+            continue
+        for k in ("decision", "chosen", "why"):
+            if not x.get(k):
+                err(w, f'"{k}" is required')
+        if x.get("basis") not in ("stated", "inferred"):
+            err(w, '"basis" must be "stated" (the repo says why) or "inferred" (your reasoning)')
+        alts = x.get("alternatives")
+        if not isinstance(alts, list) or not alts:
+            err(w, '"alternatives" needs at least one {"option", "tradeoff"}')
+        else:
+            for j, al in enumerate(alts):
+                if not isinstance(al, dict) or not al.get("option") or not al.get("tradeoff"):
+                    err(f"{w}.alternatives[{j}]", 'needs "option" and "tradeoff"')
+        check_cites(x.get("cites"), w, repo, verify, required=True)
+    seen_topics = set()
+    for i, x in enumerate(need_list(t, "deepDives", "root")):
+        w = f"deepDives[{i}]"
+        if not isinstance(x, dict) or not x.get("topic"):
+            err(w, '"topic" is required')
+            continue
+        if x["topic"] in seen_topics:
+            err(w, f'duplicate topic "{x["topic"]}"; extend the existing deep dive instead')
+        seen_topics.add(x["topic"])
+        need_text(x, "summary", w, all_levels=True)
+        gen = x.get("general")
+        if not isinstance(gen, list) or not gen:
+            err(w, '"general" needs at least one {"title", "text"}: how the technology works, from zero')
+        for j, gi in enumerate(gen if isinstance(gen, list) else []):
+            if not isinstance(gi, dict) or not gi.get("title") or not gi.get("text"):
+                err(f"{w}.general[{j}]", 'needs "title" and "text"')
+        inr = x.get("inRepo")
+        if not isinstance(inr, list) or not inr:
+            err(w, '"inRepo" needs at least one {"title", "text", "cites"}: how THIS repo uses it')
+        for j, ri in enumerate(inr if isinstance(inr, list) else []):
+            if not isinstance(ri, dict) or not ri.get("title") or not ri.get("text"):
+                err(f"{w}.inRepo[{j}]", 'needs "title" and "text"')
+                continue
+            check_cites(ri.get("cites"), f"{w}.inRepo[{j}]", repo, verify, required=True)
+        for j, pi in enumerate(x.get("pitfalls") or []):
+            if not isinstance(pi, dict) or not pi.get("text"):
+                err(f"{w}.pitfalls[{j}]", 'needs "text" (and "cites" when it points at this repo)')
+            else:
+                check_cites(pi.get("cites"), f"{w}.pitfalls[{j}]", repo, verify, required=False)
+        for j, ci in enumerate(x.get("check") or []):
+            if not isinstance(ci, dict) or not ci.get("q") or not ci.get("a"):
+                err(f"{w}.check[{j}]", 'needs "q" and "a"')
     if not isinstance(t.get("unread"), list):
         err("root", '"unread" is required: list what you skimmed or did not read (use [] only if you read everything)')
 
@@ -370,6 +434,23 @@ def to_markdown(t):
         L += [f"- Open first: `{p}`" for p in fc.get("openFirst", [])]
         L += [f"- `{c['cmd']}` — {c['does']}" for c in fc.get("commands", [])]
         L += [f"- Gotcha: {g}" for g in fc.get("gotchas", [])]
+    if t.get("stack"):
+        L += ["", "## Stack", "", "| Technology | What it is | Used here for | Concepts |", "|---|---|---|---|"]
+        L += [f"| **{x['name']}** | {x['what']} | {x['here']} {cite_str(x.get('cites'))} | {', '.join(x.get('concepts', []))} |" for x in t["stack"]]
+    for x in t.get("decisions") or []:
+        L += ["", f"### Decision: {x['decision']}", "", f"- Chosen: {x['chosen']} {cite_str(x.get('cites'))}",
+              f"- Why ({x['basis']}): {x['why']}"]
+        L += [f"- Alternative: **{al['option']}** — {al['tradeoff']}" for al in x.get("alternatives", [])]
+        if x.get("switchWhen"):
+            L.append(f"- Switch when: {x['switchWhen']}")
+    for x in t.get("deepDives") or []:
+        L += ["", f"## Deep dive: {x['topic']}", "", pick(x["summary"], "deep"), "", "**General knowledge (not from this repo)**", ""]
+        L += [f"- **{g['title']}**: {g['text']}" for g in x.get("general", [])]
+        L += ["", "**In this repo**", ""] + [f"- **{r['title']}**: {r['text']} {cite_str(r.get('cites'))}" for r in x.get("inRepo", [])]
+        if x.get("pitfalls"):
+            L += ["", "**Pitfalls**", ""] + [f"- {pf['text']} {cite_str(pf.get('cites'))}" for pf in x["pitfalls"]]
+        if x.get("check"):
+            L += ["", "**Check yourself**", ""] + [f"- {c['q']} → {c['a']}" for c in x["check"]]
     asm = t.get("assessment")
     if asm:
         L += ["", "## Assessment", "", "| Lens | Status | Verdict |", "|---|---|---|"]
