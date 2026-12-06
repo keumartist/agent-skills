@@ -1,6 +1,6 @@
 # agent-skills
 
-Agent skills for understanding code and sharpening plans. They work in Claude Code and OpenCode.
+Agent skills for understanding code and documents, and for sharpening plans. They work in Claude Code and OpenCode.
 
 The skills do not depend on sub-agents, web search, or a particular model. Steps are explicit, and where a claim can be checked, a script checks it.
 
@@ -14,13 +14,14 @@ git clone https://github.com/keumartist/agent-skills.git && cd agent-skills
 
 Or hand [AGENT_SETUP.md](AGENT_SETUP.md) to your coding agent. It installs the skills, verifies them, and learns when to use each one. With Node: `npx skills add keumartist/agent-skills`.
 
-Requirements: `bash` and `git`. `explain-codebase` also needs `python3` (standard library only).
+Requirements: `bash` and `git`. `explain-codebase` and `ask-wiki` also need `python3` (standard library only). `ask-wiki` reads `WIKI_BASE_URL` and `WIKI_TOKEN` from the environment, or uses a Confluence MCP server if one is connected.
 
 ## Skills
 
 | Skill | Say | What it does |
 |---|---|---|
 | [explain-codebase](skills/explain-codebase/SKILL.md) | "explain this repo" | Surveys the repository, traces one request end to end, assesses it, and builds an interactive page: architecture map, request trace, code map, assessment, quiz. Three levels: simple (ELI5), concise (ASD-STE100), deep. Every claim carries `file:line`, and a script checks each citation against the file |
+| [ask-wiki](skills/ask-wiki/SKILL.md) | "search the wiki" | Searches a Confluence wiki several ways, reads the pages in full, and answers with quotes, page dates, conflicts between pages, stale pages, what was not found, and questions to ask next. Builds a briefing page when the topic spans many pages. A script checks that every quote is on its page. Read-only |
 | [grill-me](skills/grill-me/SKILL.md) | "grill me" | Restates the request, then asks numbered questions in rounds, each with a recommended answer, until nothing is silently assumed |
 | [write-prd](skills/write-prd/SKILL.md) | "write a PRD" | Writes a PRD file in a fixed template, with a section for agent features. Guesses go under Open questions |
 | [eli5](skills/eli5/SKILL.md) | "ELI5" | One everyday analogy, start to finish. Facts are left out, never changed |
