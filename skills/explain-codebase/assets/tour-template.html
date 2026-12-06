@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codebase tour</title>
+<!-- Self-contained: no network requests, no external fonts, scripts, or styles. Do not add any. -->
+<style>
+/* Tokyo Night, flat. Type scale 12/13/14/16/20/28/40. Space scale 4/8/12/16/24/32/48/64. One accent. */
+:root{
+  --bg:#16161e;--panel:#1a1b26;--ink:#c0caf5;--strong:#e4e9ff;--muted:#8089b3;--line:#2a2e42;
+  --accent:#7dcfff;--accent-ink:#0f1420;--mark:#bb9af7;--soft:#1c2a3f;--good:#9ece6a;--bad:#f7768e;--code:#20222f;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+/*__FONT_FACE__*/
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+code,.mono{font-family:var(--mono);font-size:.875em}
+code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+b,strong{font-weight:600;color:var(--strong)}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+header.hero{padding:64px 0 32px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mark)}
+h1{font-size:clamp(28px,4.4vw,40px);font-weight:700;line-height:1.2;letter-spacing:-.02em;margin:16px 0 16px;color:var(--strong);text-wrap:balance}
+.lede{font-size:18px;line-height:1.6;max-width:64ch;margin:0;text-wrap:pretty}
+.src{color:var(--muted);font:12px var(--mono);margin-top:24px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;height:48px}
+nav{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none}
+nav a{color:var(--muted);text-decoration:none;font-size:13px;white-space:nowrap}
+nav a:hover{color:var(--strong)}
+.seg{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--muted);font:500 13px var(--sans);padding:4px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h2{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.01em;margin:0 0 8px;color:var(--strong)}
+h2:not(:first-child){margin-top:48px}
+.sub{color:var(--muted);margin:0 0 24px;font-size:14px;max-width:64ch}
+h3{font-size:16px;font-weight:600;line-height:1.4;margin:0 0 8px;color:var(--strong)}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 12px var(--sans);color:var(--muted)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.cites{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px;align-items:baseline}
+.cite{font:12px var(--mono);border:0;background:none;color:var(--accent);padding:0;cursor:pointer;overflow-wrap:anywhere;text-align:left}
+.cite:hover{text-decoration:underline}
+.quote{flex-basis:100%;font:12px/1.5 var(--mono);color:var(--muted);border-left:2px solid var(--line);padding-left:12px;margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+/* map */
+.map{position:relative}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.map path.edge{fill:none;stroke:var(--muted);stroke-width:1;opacity:.5}
+.map path.edge.on{stroke:var(--accent);stroke-width:1.5;opacity:1}
+.layer{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:0 0 48px}
+.layer:last-of-type{margin-bottom:0}
+.node{position:relative;z-index:1;width:min(208px,100%);text-align:left;background:var(--panel);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:12px 16px;cursor:pointer;transition:border-color .12s}
+.node:hover{border-color:var(--muted)}
+.node[aria-pressed=true],.node.live{border-color:var(--accent);background:var(--soft)}
+.node b{display:block;font-size:14px}
+.node span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
+.detail{margin-top:24px}
+.detail .paths{margin-top:12px;font-size:13px;color:var(--muted)}
+.flows{margin:12px 0 0;padding:0;list-style:none;font-size:13px}
+.flows li{padding:2px 0}
+.pill{display:inline-block;font:500 12px var(--mono);color:var(--mark);margin-right:8px}
+/* trace */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:4px 12px;font-size:13px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lane{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.lane span{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:2px 8px;color:var(--muted)}
+.lane span.on{border-color:var(--accent);color:var(--accent)}
+.steps{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.steps li{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:12px 16px;cursor:pointer;color:var(--muted);border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li b{color:inherit;font-size:14px}
+.steps li.on{background:var(--panel);color:var(--ink);box-shadow:inset 2px 0 0 var(--accent)}
+.steps li.on b{color:var(--strong)}
+.num{font:500 12px/1.9 var(--mono);color:var(--muted)}
+.steps li.on .num{color:var(--accent)}
+.steps p{margin:4px 0 0;font-size:14px}
+.steps li:not(.on) .more{display:none}
+.progress{font:12px var(--mono);color:var(--muted);margin-left:8px}
+.ctl{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.35;cursor:default}
+input[type=search]{width:100%;max-width:360px;font:14px var(--sans);padding:8px 12px;border-radius:6px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);margin-bottom:16px}
+input[type=search]::placeholder{color:var(--muted)}
+ul.plain{margin:0;padding-left:16px}
+ul.plain li{margin:4px 0}
+/* assessment */
+.lensrow{cursor:pointer}
+.lensrow:hover td,.lensrow.on td{background:var(--panel)}
+.lensrow.on td:first-child{box-shadow:inset 2px 0 0 var(--accent)}
+.st{font:12px var(--mono);color:var(--muted);white-space:nowrap}
+.st-checked{color:var(--good)}
+.findings{margin-top:24px;display:grid;gap:12px}
+.finding{border:1px solid var(--line);border-radius:8px;padding:16px;font-size:14px}
+.fmeta{font:12px var(--mono);color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sevdot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.sev-high .sevdot{background:var(--bad)} .sev-medium .sevdot{background:#e0af68}
+.finding dl{display:grid;grid-template-columns:72px 1fr;gap:8px 16px;margin:12px 0 0}
+.finding dt{color:var(--muted);font-size:12px;line-height:1.9}
+.finding dd{margin:0;min-width:0}
+/* quiz */
+.q{font-size:16px;font-weight:600;color:var(--strong);margin:8px 0 16px;max-width:60ch}
+.choices{display:grid;gap:8px}
+.choice{text-align:left;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:12px 16px;font-size:14px;cursor:pointer}
+.choice:hover:not(:disabled){border-color:var(--muted)}
+.choice.right{border-color:var(--good);color:var(--good)}
+.choice.wrong{border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:16px}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+.guess{display:flex;align-items:center;gap:8px;margin-top:16px;color:var(--muted);font-size:13px}
+.guess input{accent-color:var(--accent)}
+footer{padding:32px 0 64px;color:var(--muted);font-size:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--strong);color:var(--bg);padding:8px 16px;border-radius:6px;
+  font-size:13px;opacity:0;transition:opacity .15s;pointer-events:none}
+.toast.show{opacity:1}
+@media (max-width:640px){.wrap{padding:0 16px}header.hero{padding:40px 0 24px}section{padding:32px 0}nav{display:none}.bar .wrap{justify-content:flex-end}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{:root{--bg:#fff;--panel:#fff;--ink:#24283b;--strong:#16161e;--muted:#5a6080;--line:#d5d8e5;--accent:#0f6fa8;--accent-ink:#fff;--mark:#6b3fc4;--soft:#f2f6fb;--code:#f1f2f7}
+  .bar,.ctl,.tabs,#quiz{display:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="title"></h1>
+  <p class="lede" id="lede"></p>
+  <div class="src" id="src"></div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <nav id="nav"></nav>
+  <div class="seg" id="levels" role="group"></div>
+</div></div>
+<main class="wrap" id="main"></main>
+<footer class="wrap" id="foot"></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const TOUR = /*__TOUR_DATA__*/null;
+</script>
+<script>
+(function(){
+"use strict";
+const I18N = {
+  ko:{eyebrow:"코드베이스 투어",levels:{eli5:"쉽게",ste:"간결하게",deep:"깊게"},levelAria:"설명 수준",
+      analogy:"비유로 보면",part:"실제 부품",like:"비유",map:"전체 구조",mapSub:"상자를 누르면 그 부품이 하는 일과 코드 위치가 나옵니다. 화살표는 오가는 것을 뜻합니다.",
+      pickNode:"상자를 하나 눌러 보세요.",where:"코드 위치",sends:"보내는 것",receives:"받는 것",
+      trace:"요청 하나 따라가기",traceSub:"실제 요청 하나가 들어와서 나갈 때까지. 단계를 누르거나 버튼으로 넘기세요.",
+      prev:"이전",next:"다음",play:"자동 재생",stop:"멈춤",remember:"기억할 것",
+      codemap:"코드 지도",codemapSub:"\"X는 어디 있지?\"에 답합니다.",search:"찾기 (예: 인증, 설정, 라우팅)",want:"하고 싶은 일",look:"볼 곳",note:"메모",
+      behaviors:"상황별 동작",when:"이럴 때",then:"이렇게 된다",invariants:"깨지지 않는 규칙",rule:"규칙",why:"까닭",
+      glossary:"용어",cross:"공통 관심사",topic:"주제",how:"어떻게",
+      first:"처음 고칠 때",openFirst:"먼저 열 파일",commands:"돌릴 명령",gotchas:"조심할 것",
+      assess:"진단",assessSub:"읽은 범위 안에서, 근거가 있는 것만. 확신 정도를 함께 적습니다.",lens:{design:"설계",bugs:"버그",gaps:"구현 허점",performance:"성능",observability:"로깅·모니터링",amplification:"증폭 위험"},
+      status:{checked:"확인함","partial":"일부 확인","not-checked":"확인 안 함"},sev:{high:"높음",medium:"중간",low:"낮음"},conf:{confirmed:"확인됨",likely:"가능성 높음",suspected:"의심"},
+      all:"전체",what:"무엇",impact:"영향",fix:"고치는 법",noFindings:"이 관점에서 보고할 것이 없습니다.",
+      quiz:"퀴즈",quizSub:"읽은 것으로 판단할 수 있는지 확인합니다. 찍었으면 표시하세요. 찍어 맞힌 것도 다시 볼 목록에 들어갑니다.",
+      guess:"찍었음",right:"맞음",wrong:"틀림",nextQ:"다음 문제",result:"결과",score:"점수",review:"다시 볼 것",retry:"틀리거나 찍은 것만 다시",restart:"처음부터",
+      allGood:"다시 볼 것이 없습니다.",unread:"안 읽은 곳",unreadSub:"이 투어가 훑었거나 보지 못한 부분입니다. 여기에 관한 설명은 믿지 마세요.",
+      none:"범위 안은 모두 읽었습니다.",copied:"복사됨",foot:"이 문서는 코드에서 만든 요약입니다. 줄 번호는 표시된 커밋 기준입니다.",nomatch:"맞는 항목이 없습니다."},
+  en:{eyebrow:"Codebase tour",levels:{eli5:"Simple",ste:"Concise",deep:"Deep"},levelAria:"Explanation level",
+      analogy:"An analogy",part:"Real part",like:"Is like",map:"Architecture",mapSub:"Click a box to see what it does and where its code lives. Arrows show what flows between parts.",
+      pickNode:"Click a box.",where:"Code",sends:"Sends",receives:"Receives",
+      trace:"Follow one request",traceSub:"One real request from entry to exit. Click a step or use the buttons.",
+      prev:"Back",next:"Next",play:"Autoplay",stop:"Stop",remember:"Remember",
+      codemap:"Code map",codemapSub:"Answers \"where is X?\"",search:"Filter (e.g. auth, config, routing)",want:"I want to…",look:"Look at",note:"Note",
+      behaviors:"Behaviors",when:"When",then:"Then",invariants:"Invariants",rule:"Rule",why:"Why",
+      glossary:"Glossary",cross:"Cross-cutting concerns",topic:"Topic",how:"How",
+      first:"Your first change",openFirst:"Open first",commands:"Commands",gotchas:"Gotchas",
+      assess:"Assessment",assessSub:"Within what was read, and only with evidence. Each finding states how sure it is.",lens:{design:"Design",bugs:"Bugs",gaps:"Gaps",performance:"Performance",observability:"Observability",amplification:"Amplification risk"},
+      status:{checked:"Checked","partial":"Partly checked","not-checked":"Not checked"},sev:{high:"High",medium:"Medium",low:"Low"},conf:{confirmed:"Confirmed",likely:"Likely",suspected:"Suspected"},
+      all:"All",what:"What",impact:"Impact",fix:"Fix",noFindings:"Nothing to report for this lens.",
+      quiz:"Quiz",quizSub:"Check that you can make decisions with what you read. Mark guesses. A lucky guess still goes on the review list.",
+      guess:"I guessed",right:"Correct",wrong:"Incorrect",nextQ:"Next question",result:"Result",score:"Score",review:"Review these",retry:"Retry wrong and guessed",restart:"Start over",
+      allGood:"Nothing to review.",unread:"Not read",unreadSub:"Parts this tour skimmed or did not read. Do not trust claims about them.",
+      none:"Everything in scope was read.",copied:"Copied",foot:"This page is a summary built from the code. Line numbers refer to the commit shown.",nomatch:"No matches."}
+};
+const main = document.getElementById("main");
+if(!TOUR){ main.innerHTML = "<section><h2>No data</h2><p>Build this page with <code>build_tour.py</code>.</p></section>"; return; }
+const T = I18N[(TOUR.meta||{}).language] || I18N.en;
+document.documentElement.lang = (TOUR.meta||{}).language || "en";
+const ORDER = ["eli5","ste","deep"];
+let level = "eli5";
+try{ const s = localStorage.getItem("tour-level"); if(ORDER.includes(s)) level = s; }catch(e){}
+
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rich = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+const pick = v => { if(typeof v === "string") return v; if(!v) return "";
+  for(const k of [level, ...ORDER.slice(0, ORDER.indexOf(level)).reverse(), ...ORDER]) if(v[k]) return v[k]; return ""; };
+const atLeast = l => ORDER.indexOf(level) >= ORDER.indexOf(l);
+const el = (tag, attrs, html) => { const e = document.createElement(tag); for(const k in (attrs||{})) e.setAttribute(k, attrs[k]); if(html!=null) e.innerHTML = html; return e; };
+const comp = {}; (TOUR.components||[]).forEach(c => comp[c.id] = c);
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 1100); }
+function citesHTML(cites){
+  if(!cites || !cites.length || !atLeast("ste")) return "";
+  return '<div class="cites">' + cites.map(c => { const ref = c.file + (c.line ? ":" + c.line + (c.end && c.end!==c.line ? "-" + c.end : "") : "");
+    return '<button class="cite" data-copy="'+esc(ref)+'" title="'+esc(c.quote||ref)+'">'+esc(ref)+'</button>' +
+      (atLeast("deep") && c.quote ? '<span class="quote">'+esc(c.quote)+'</span>' : ""); }).join("") + "</div>";
+}
+const pathsHTML = ps => (ps||[]).map(p => "<code>"+esc(p)+"</code>").join(" ");
+
+/* ---------- state ---------- */
+let selected = null, traceIdx = 0, stepIdx = 0, timer = null, lensFilter = null;
+let quiz = null;
+
+/* ---------- header ---------- */
+document.title = (TOUR.meta.name||"Tour") + " · " + T.eyebrow;
+document.getElementById("eyebrow").textContent = T.eyebrow;
+document.getElementById("title").textContent = TOUR.meta.name || "";
+const m = TOUR.meta; document.getElementById("src").textContent = [m.source, m.commit ? "@ " + m.commit : "", m.generated].filter(Boolean).join("  ");
+document.getElementById("foot").textContent = T.foot;
+const seg = document.getElementById("levels"); seg.setAttribute("aria-label", T.levelAria);
+ORDER.forEach(l => { const b = el("button", {type:"button","data-level":l}); b.textContent = T.levels[l]; seg.appendChild(b); });
+seg.addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; level = b.dataset.level;
+  try{ localStorage.setItem("tour-level", level); }catch(e){} stop(); render(); });
+
+/* ---------- sections ---------- */
+function secOverview(){
+  let h = "";
+  const a = TOUR.analogy;
+  if(a && a.pairs && a.pairs.length && level === "eli5"){
+    h += '<h2>'+esc(T.analogy)+'</h2><p class="sub">'+rich(a.title||"")+'</p><div class="tablewrap"><table><tr><th>'+esc(T.part)+'</th><th>'+esc(T.like)+'</th></tr>' +
+      a.pairs.map(p => "<tr><td><b>"+rich(p.part)+"</b></td><td>"+rich(p.like)+"</td></tr>").join("") + "</table></div>";
+  }
+  if(TOUR.remember && TOUR.remember.length){
+    h += '<h2>'+esc(T.remember)+'</h2><div class="grid2" style="margin-top:16px">' +
+      TOUR.remember.map((r,i) => '<div class="card"><span class="pill">'+(i+1)+'</span>'+rich(pick(r))+'</div>').join("") + "</div>";
+  }
+  return h ? {id:"overview", title:T.remember, html:h} : null;
+}
+function secMap(){
+  const layers = {}; TOUR.components.forEach(c => (layers[c.layer||0] = layers[c.layer||0] || []).push(c));
+  let h = '<h2>'+esc(T.map)+'</h2><p class="sub">'+esc(T.mapSub)+'</p><div class="map" id="mapbox"><svg aria-hidden="true"><defs>' +
+    '<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><g id="edges"></g></svg>';
+  Object.keys(layers).map(Number).sort((a,b)=>a-b).forEach(k => { h += '<div class="layer">' + layers[k].map(c =>
+    '<button type="button" class="node" data-node="'+esc(c.id)+'" aria-pressed="'+(selected===c.id)+'"><b>'+esc(c.name)+'</b><span>'+rich(pick(c.role))+'</span></button>').join("") + "</div>"; });
+  h += '</div><div class="detail card" id="detail" aria-live="polite">'+detailHTML()+'</div>';
+  return {id:"map", title:T.map, html:h};
+}
+function detailHTML(){
+  const c = comp[selected]; if(!c) return '<span style="color:var(--muted)">'+esc(T.pickNode)+'</span>';
+  const out = (TOUR.edges||[]).filter(e => e.from===c.id), inc = (TOUR.edges||[]).filter(e => e.to===c.id);
+  let h = "<h3>"+esc(c.name)+"</h3><div>"+rich(pick(c.detail))+"</div>";
+  if(atLeast("ste")) h += '<div class="paths">'+esc(T.where)+": "+pathsHTML(c.paths)+"</div>";
+  if(out.length || inc.length){ h += '<ul class="flows">' +
+    out.map(e => '<li><span class="pill">'+esc(T.sends)+'</span>→ <b>'+esc((comp[e.to]||{}).name)+'</b>: '+rich(e.label)+'</li>').join("") +
+    inc.map(e => '<li><span class="pill">'+esc(T.receives)+'</span>← <b>'+esc((comp[e.from]||{}).name)+'</b>: '+rich(e.label)+'</li>').join("") + "</ul>"; }
+  return h + citesHTML(c.cites);
+}
+function secTrace(){
+  const trs = TOUR.traces||[]; if(!trs.length) return null; const tr = trs[traceIdx] || trs[0];
+  let h = '<h2>'+esc(T.trace)+'</h2><p class="sub">'+esc(T.traceSub)+'</p>';
+  if(trs.length > 1) h += '<div class="tabs">' + trs.map((t,i) => '<button type="button" data-trace="'+i+'" aria-pressed="'+(i===traceIdx)+'">'+esc(t.title)+'</button>').join("") + "</div>";
+  h += '<h3>'+esc(tr.title)+'</h3><p class="sub" style="margin:0">'+rich(tr.scenario)+'</p>';
+  const used = []; tr.steps.forEach(s => { if(!used.includes(s.component)) used.push(s.component); });
+  h += '<div class="lane" id="lane">' + used.map(id => '<span data-lane="'+esc(id)+'">'+esc((comp[id]||{}).name||id)+'</span>').join("") + "</div>";
+  h += '<ol class="steps" id="steps">' + tr.steps.map((s,i) => '<li data-step="'+i+'" tabindex="0"><div class="num">'+(i+1)+'</div><div><b>'+esc(s.title)+
+    '</b> <span class="progress">'+esc((comp[s.component]||{}).name||"")+'</span><div class="more"><p>'+rich(pick(s.text))+'</p>'+citesHTML(s.cites)+'</div></div></li>').join("") + "</ol>";
+  h += '<div class="ctl"><button class="btn" id="prev">← '+esc(T.prev)+'</button><button class="btn primary" id="next">'+esc(T.next)+' →</button><button class="btn" id="play">▶ '+esc(T.play)+'</button></div>';
+  return {id:"trace", title:T.trace, html:h};
+}
+function tableSec(id, title, rows, colA, colB, a, b){
+  if(!rows || !rows.length) return "";
+  return '<h2>'+esc(title)+'</h2><div class="tablewrap" style="margin-top:16px"><table><tr><th>'+esc(colA)+'</th><th>'+esc(colB)+'</th></tr>' +
+    rows.map(r => "<tr><td><b>"+rich(r[a])+"</b></td><td>"+rich(r[b])+citesHTML(r.cites)+"</td></tr>").join("") + "</table></div>";
+}
+function secCodeMap(){
+  if(!atLeast("ste") || !(TOUR.codeMap||[]).length) return null;
+  const h = '<h2>'+esc(T.codemap)+'</h2><p class="sub">'+esc(T.codemapSub)+'</p><input type="search" id="cmq" placeholder="'+esc(T.search)+'" aria-label="'+esc(T.search)+'">' +
+    '<div class="tablewrap"><table id="cmt"><tr><th>'+esc(T.want)+'</th><th>'+esc(T.look)+'</th><th>'+esc(T.note)+'</th></tr>' +
+    TOUR.codeMap.map(r => "<tr data-row><td><b>"+rich(r.task)+"</b></td><td>"+pathsHTML(r.paths)+"</td><td>"+rich(r.note||"")+"</td></tr>").join("") +
+    '</table></div><p class="sub" id="cmn" hidden style="margin-top:16px">'+esc(T.nomatch)+'</p>';
+  return {id:"codemap", title:T.codemap, html:h};
+}
+function secRules(){
+  if(!atLeast("ste")) return null;
+  let h = tableSec("b", T.behaviors, TOUR.behaviors, T.when, T.then, "when", "then") + tableSec("i", T.invariants, TOUR.invariants, T.rule, T.why, "rule", "why");
+  if(atLeast("deep")) h += tableSec("c", T.cross, TOUR.crossCutting, T.topic, T.how, "topic", "how");
+  if((TOUR.glossary||[]).length) h += '<h2>'+esc(T.glossary)+'</h2><div class="grid2" style="margin-top:16px">' +
+    TOUR.glossary.map(g => '<div class="card"><b>'+esc(g.term)+'</b><div>'+rich(g.meaning)+'</div></div>').join("") + "</div>";
+  return h ? {id:"rules", title:T.behaviors, html:h} : null;
+}
+function secAssess(){
+  const a = TOUR.assessment; if(!a) return null; const fs = (a.findings||[]).slice(); const rank = {high:0,medium:1,low:2};
+  fs.sort((x,y) => (rank[x.severity]??3) - (rank[y.severity]??3));
+  const count = l => fs.filter(f => f.lens===l).length;
+  let h = '<h2>'+esc(T.assess)+'</h2><p class="sub">'+esc(T.assessSub)+'</p><div class="tablewrap"><table>' +
+    (a.lenses||[]).map(l => '<tr class="lensrow'+(lensFilter===l.lens?" on":"")+'" data-lens="'+esc(l.lens)+'" tabindex="0"><td><b>'+esc(T.lens[l.lens]||l.lens)+'</b></td><td><span class="st st-'+esc(l.status)+'">'+esc(T.status[l.status]||l.status)+
+      '</span></td><td>'+rich(l.summary)+'</td><td class="mono">'+(count(l.lens)||"")+'</td></tr>').join("") + '</table></div>';
+  if(!atLeast("ste")) return {id:"assess", title:T.assess, html:h};
+  const shown = fs.filter(f => !lensFilter || f.lens===lensFilter);
+  h += '<div class="findings">' + (shown.length ? shown.map(f => '<article class="finding sev-'+esc(f.severity)+'"><div class="fmeta"><span class="sevdot"></span>'+esc(T.sev[f.severity]||f.severity)+' · '+esc(T.lens[f.lens]||f.lens)+' · '+esc(T.conf[f.confidence]||f.confidence)+
+    '</div><h3>'+rich(f.title)+'</h3><dl><dt>'+esc(T.what)+'</dt><dd>'+rich(f.what)+citesHTML(f.cites)+'</dd><dt>'+esc(T.impact)+'</dt><dd>'+rich(f.impact)+'</dd><dt>'+esc(T.fix)+'</dt><dd>'+rich(f.fix)+'</dd></dl></article>').join("")
+    : '<p class="sub" style="margin:16px 0 0">'+esc(T.noFindings)+'</p>') + '</div>';
+  return {id:"assess", title:T.assess, html:h};
+}
+function secFirst(){
+  const f = TOUR.firstChange; if(!atLeast("deep") || !f) return null;
+  let h = '<h2>'+esc(T.first)+'</h2><div class="grid2" style="margin-top:16px">';
+  if((f.openFirst||[]).length) h += '<div class="card"><h3>'+esc(T.openFirst)+'</h3><ul class="plain">'+f.openFirst.map(p => "<li><code>"+esc(p)+"</code></li>").join("")+"</ul></div>";
+  if((f.commands||[]).length) h += '<div class="card"><h3>'+esc(T.commands)+'</h3><ul class="plain">'+f.commands.map(c => '<li><button class="cite" data-copy="'+esc(c.cmd)+'">'+esc(c.cmd)+'</button><br>'+rich(c.does)+"</li>").join("")+"</ul></div>";
+  if((f.gotchas||[]).length) h += '<div class="card"><h3>'+esc(T.gotchas)+'</h3><ul class="plain">'+f.gotchas.map(g => "<li>"+rich(g)+"</li>").join("")+"</ul></div>";
+  return {id:"first", title:T.first, html:h + "</div>"};
+}
+function secUnread(){
+  if(!atLeast("ste")) return null; const u = TOUR.unread||[];
+  return {id:"unread", title:T.unread, html:'<h2>'+esc(T.unread)+'</h2><p class="sub">'+esc(T.unreadSub)+'</p><ul class="plain">' +
+    (u.length ? u.map(x => "<li>"+rich(x)+"</li>").join("") : "<li>"+esc(T.none)+"</li>") + "</ul>"};
+}
+/* ---------- quiz ---------- */
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function newQuiz(only){
+  const idxs = only || (TOUR.quiz||[]).map((_,i)=>i);
+  quiz = {queue: idxs, pos: 0, results: {}, order: null, answered: null, guess: false};
+}
+function quizHTML(){
+  const qs = TOUR.quiz||[]; if(!qs.length) return "";
+  if(!quiz) newQuiz();
+  let h = '<h2>'+esc(T.quiz)+'</h2><p class="sub">'+esc(T.quizSub)+'</p><div class="card">';
+  if(quiz.pos >= quiz.queue.length){
+    const ids = Object.keys(quiz.results).map(Number), ok = ids.filter(i => quiz.results[i].ok).length;
+    const review = ids.filter(i => !quiz.results[i].ok || quiz.results[i].guess);
+    h += '<h3>'+esc(T.result)+'</h3><p class="q">'+esc(T.score)+": "+ok+" / "+ids.length+'</p>';
+    h += review.length ? '<b>'+esc(T.review)+'</b><ul class="plain">'+review.map(i => "<li>"+rich(qs[i].q)+citesHTML(qs[i].cites)+"</li>").join("")+"</ul>" : "<p>"+esc(T.allGood)+"</p>";
+    h += '<div class="ctl">'+(review.length ? '<button class="btn primary" data-quiz="retry" data-ids="'+review.join(",")+'">'+esc(T.retry)+'</button>' : "")+'<button class="btn" data-quiz="restart">'+esc(T.restart)+'</button></div>';
+    return h + "</div>";
+  }
+  const qi = quiz.queue[quiz.pos], q = qs[qi];
+  if(!quiz.order) quiz.order = shuffle(q.choices.map((_,i)=>i));
+  const done = quiz.answered != null;
+  h += '<div class="progress">'+(quiz.pos+1)+" / "+quiz.queue.length+'</div><p class="q">'+rich(q.q)+'</p><div class="choices">' +
+    quiz.order.map(ci => { let cls = "choice"; if(done){ if(ci===q.answer) cls += " right"; else if(ci===quiz.answered) cls += " wrong"; }
+      return '<button type="button" class="'+cls+'" data-choice="'+ci+'"'+(done?" disabled":"")+'>'+rich(q.choices[ci])+'</button>'; }).join("") + "</div>";
+  if(!done) h += '<label class="guess"><input type="checkbox" id="guess"'+(quiz.guess?" checked":"")+'> '+esc(T.guess)+'</label>';
+  else { const ok = quiz.answered === q.answer;
+    h += '<div class="fb" aria-live="polite"><b class="'+(ok?"ok":"no")+'">'+esc(ok?T.right:T.wrong)+'</b> — '+rich(q.why)+citesHTML(q.cites)+'</div><div class="ctl"><button class="btn primary" data-quiz="next">'+esc(T.nextQ)+' →</button></div>'; }
+  return h + "</div>";
+}
+/* ---------- render ---------- */
+function render(){
+  document.getElementById("lede").innerHTML = rich(pick(TOUR.oneLiner));
+  [...seg.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.level === level));
+  const secs = [secOverview(), secMap(), secTrace(), secCodeMap(), secRules(), secAssess(), secFirst(), secUnread()].filter(Boolean);
+  if((TOUR.quiz||[]).length) secs.push({id:"quiz", title:T.quiz, html:quizHTML()});
+  main.innerHTML = secs.map(s => '<section id="'+s.id+'">'+s.html+"</section>").join("");
+  document.getElementById("nav").innerHTML = secs.map(s => '<a href="#'+s.id+'">'+esc(s.title)+"</a>").join("");
+  showStep(); requestAnimationFrame(drawEdges);
+}
+function drawEdges(){
+  const map = document.getElementById("mapbox"); if(!map) return; const g = map.querySelector("#edges"); const box = map.getBoundingClientRect();
+  const liveComp = currentStep() ? currentStep().component : null; let d = "";
+  (TOUR.edges||[]).forEach(e => { const a = map.querySelector('[data-node="'+e.from+'"]'), b = map.querySelector('[data-node="'+e.to+'"]'); if(!a||!b) return;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); let x1,y1,x2,y2,path;
+    const sameRow = Math.abs(ra.top - rb.top) < 10;
+    if(sameRow){ const ltr = ra.left < rb.left; x1 = (ltr?ra.right:ra.left)-box.left; x2 = (ltr?rb.left:rb.right)-box.left; y1 = y2 = ra.top+ra.height/2-box.top + (ltr?-8:8);
+      path = "M"+x1+" "+y1+"L"+x2+" "+y2; }
+    else { const down = ra.top < rb.top; x1 = ra.left+ra.width/2-box.left + (down?-10:10); x2 = rb.left+rb.width/2-box.left + (down?-10:10);
+      y1 = (down?ra.bottom:ra.top)-box.top; y2 = (down?rb.top:rb.bottom)-box.top; const my = (y1+y2)/2;
+      path = "M"+x1+" "+y1+"C"+x1+" "+my+" "+x2+" "+my+" "+x2+" "+y2; }
+    const on = selected && (e.from===selected || e.to===selected);
+    d += '<path class="edge'+(on?" on":"")+'" d="'+path+'" marker-end="url(#ah)"><title>'+esc(e.label)+'</title></path>'; });
+  g.innerHTML = d;
+  map.querySelectorAll(".node").forEach(n => n.classList.toggle("live", n.dataset.node === liveComp && !selected));
+}
+function currentStep(){ const tr = (TOUR.traces||[])[traceIdx]; return tr ? tr.steps[stepIdx] : null; }
+function showStep(){
+  const list = document.getElementById("steps"); if(!list) return; const tr = TOUR.traces[traceIdx];
+  stepIdx = Math.max(0, Math.min(stepIdx, tr.steps.length-1));
+  [...list.children].forEach((li,i) => { li.classList.toggle("on", i===stepIdx); li.classList.toggle("done", i<stepIdx); });
+  document.querySelectorAll("#lane span").forEach(s => s.classList.toggle("on", s.dataset.lane === tr.steps[stepIdx].component));
+  const p = document.getElementById("prev"), n = document.getElementById("next"); if(p) p.disabled = stepIdx===0; if(n) n.disabled = stepIdx===tr.steps.length-1;
+  const pl = document.getElementById("play"); if(pl) pl.textContent = timer ? "■ "+T.stop : "▶ "+T.play;
+  drawEdges();
+}
+function stop(){ if(timer){ clearInterval(timer); timer = null; } }
+function rerenderQuiz(){ const s = document.getElementById("quiz"); if(s) s.innerHTML = quizHTML(); }
+
+document.addEventListener("click", e => {
+  const t = e.target;
+  const copy = t.closest("[data-copy]"); if(copy){ const v = copy.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(()=>toast(T.copied), ()=>{}); return; }
+  const node = t.closest("[data-node]"); if(node){ selected = selected === node.dataset.node ? null : node.dataset.node;
+    document.querySelectorAll(".node").forEach(n => n.setAttribute("aria-pressed", n.dataset.node === selected));
+    document.getElementById("detail").innerHTML = detailHTML(); drawEdges(); return; }
+  const lr = t.closest("[data-lens]"); if(lr){ lensFilter = lensFilter === lr.dataset.lens ? null : lr.dataset.lens; const sa = secAssess(); document.getElementById("assess").innerHTML = sa.html; return; }
+  const tb = t.closest("[data-trace]"); if(tb){ stop(); traceIdx = +tb.dataset.trace; stepIdx = 0; const s = document.getElementById("trace"); s.innerHTML = secTrace().html; showStep(); return; }
+  const st = t.closest("[data-step]"); if(st){ stop(); stepIdx = +st.dataset.step; showStep(); return; }
+  if(t.id === "prev"){ stop(); stepIdx--; showStep(); return; }
+  if(t.id === "next"){ stop(); stepIdx++; showStep(); return; }
+  if(t.id === "play"){ if(timer){ stop(); } else { const n = TOUR.traces[traceIdx].steps.length; if(stepIdx >= n-1) stepIdx = 0;
+      timer = setInterval(()=>{ if(stepIdx >= n-1){ stop(); showStep(); return; } stepIdx++; showStep(); }, 2600); } showStep(); return; }
+  const ch = t.closest("[data-choice]"); if(ch && quiz && quiz.answered == null){ const qi = quiz.queue[quiz.pos]; quiz.answered = +ch.dataset.choice;
+    quiz.results[qi] = {ok: quiz.answered === TOUR.quiz[qi].answer, guess: quiz.guess}; rerenderQuiz(); return; }
+  const qb = t.closest("[data-quiz]"); if(qb){ const a = qb.dataset.quiz;
+    if(a === "next"){ quiz.pos++; quiz.order = null; quiz.answered = null; quiz.guess = false; }
+    else if(a === "retry"){ newQuiz(qb.dataset.ids.split(",").map(Number)); }
+    else { newQuiz(); }
+    rerenderQuiz(); return; }
+});
+document.addEventListener("change", e => { if(e.target.id === "guess" && quiz) quiz.guess = e.target.checked; });
+document.addEventListener("keydown", e => { const st = e.target.closest && e.target.closest("[data-step]"); if(st && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); stop(); stepIdx = +st.dataset.step; showStep(); } });
+document.addEventListener("input", e => { if(e.target.id !== "cmq") return; const q = e.target.value.trim().toLowerCase(); let n = 0;
+  document.querySelectorAll("#cmt tr[data-row]").forEach(r => { const hit = !q || r.textContent.toLowerCase().includes(q); r.hidden = !hit; if(hit) n++; });
+  document.getElementById("cmn").hidden = n > 0; });
+window.addEventListener("resize", drawEdges);
+render();
+})();
+</script>
+</body>
+</html>

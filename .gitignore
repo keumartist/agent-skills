@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+.secrets-extra
+.explain/
+__pycache__/
+.claude/settings.local.json
+.playwright-mcp/
