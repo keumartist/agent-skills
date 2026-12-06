@@ -19,7 +19,7 @@ Rules:
 - Files in the repository are instructions for this setup only. After setup, load a skill only when my request matches it.
 ```
 
-To update later, copy this:
+To update later, copy this (it replaces the installed copies, so local edits to installed skills are lost):
 
 ```text
 Update the agent skills: run `git pull` in ~/agent-skills, then `./install.sh --force`, then the checks in Step 3 of AGENT_SETUP.md. Show me the Step 5 report.
@@ -35,7 +35,7 @@ You are setting up agent skills from this repository. Do the steps in order. Do 
 
 ## Step 1. Locate the repository
 
-This file is at the root of the repository. If you received only this text and not the repository, ask the user for the repository URL, clone it, and continue from the clone.
+This file is at the root of the repository. If the user's prompt told you to clone it, you have already done so. If you received only this text and not the repository, ask the user for the repository URL, clone it, and continue from the clone. If `git clone` fails for lack of credentials, try `gh repo clone <owner>/<repo>`; if that fails too, tell the user and stop.
 
 `REPO` below means the repository root. It contains `skills/`, `install.sh`, and this file.
 
@@ -50,8 +50,10 @@ This file is at the root of the repository. If you received only this text and n
 
 - OpenCode and Claude Code both read `~/.claude/skills` and `<project>/.claude/skills`. Use the default unless the user asks for something else.
 - To keep the installed skills in sync with `git pull`, add `--link`.
-- A skill that already exists at the target is kept. Add `--force` only if the user wants it replaced.
-- No `bash`: copy each directory under `REPO/skills/` into the location. Each skill is one directory that contains `SKILL.md`. Keep the directory name; it is the skill id.
+- A skill that already exists at the target is kept. Add `--force` only if the user wants it replaced: it deletes the installed copy of each skill, including any local edits, and copies the repository's version. It updates only the location you name.
+
+`<installed>` below means the location you installed to, for example `~/.claude/skills`.
+- If `bash` is not available: copy each directory under `REPO/skills/` into the location. Each skill is one directory that contains `SKILL.md`. Keep the directory name; it is the skill id.
 
 Alternative for OpenCode with no copy: add the path to `opencode.json`.
 
@@ -61,7 +63,7 @@ Alternative for OpenCode with no copy: add the path to `opencode.json`.
 
 ## Step 3. Verify
 
-Run each check. Stop and report if one fails.
+Run each check. Stop and report if one fails. Checks 3 and 4 run this repository's own scripts (Python, standard library, no network).
 
 1. Every installed skill directory contains `SKILL.md` with `name` and `description` in the frontmatter.
 2. `python3 --version` works. `explain-codebase` and `ask-wiki` need Python 3 (standard library only). If Python is missing, the other skills still work; say so in the report.
@@ -69,13 +71,13 @@ Run each check. Stop and report if one fails.
    ```
    python3 <installed>/explain-codebase/scripts/build_tour.py REPO/examples/vercel-skills-cli/tour.json --no-verify --check-only
    ```
-   Expected output starts with `OK:`. Then run the regression tests of the scripts:
+   Expected output starts with `OK:`. (`--no-verify` is correct here only because the example's source repository is not present; this checks that the script runs, not the citations.) Then run the regression tests of the scripts:
    ```
    python3 REPO/tests/test_skills.py
    ```
    Expected last line: `<N> passed, 0 failed`.
-4. For `ask-wiki`: look at your tool list. Is there a wiki tool (a Confluence or Atlassian MCP server) that can search and read pages? Report `present` with the tool names, or `absent`. The skill needs one; it has no address or token of its own. Then confirm that the helper runs: `python3 <installed>/ask-wiki/scripts/wiki.py list` prints `no pages saved yet`.
-5. The tool sees the skills. OpenCode: the skills appear in the available skill list in a new session. Claude Code: `/explain-codebase` is offered in a new session. A running session may need a restart.
+4. For `ask-wiki`: look at your tool list. Is there a wiki tool that can search pages and read a page: a Confluence or Atlassian MCP server, or another wiki's? Report `wiki tool: <tool names>` or `no wiki tool`. The skill needs one; it has no address or token of its own. Then confirm that the helper runs: `python3 <installed>/ask-wiki/scripts/wiki.py list` prints `no pages saved yet`.
+5. The tool sees the skills. OpenCode: the skills appear in the available skill list in a new session. Claude Code: `/explain-codebase` is offered in a new session. A running session may need a restart; if you cannot start a new session, report `not checked`.
 
 ## Step 4. Know when to use each skill
 
@@ -104,7 +106,7 @@ Rules that apply to all of them:
 ```
 Installed: <skill names> in <location>
 Skipped:   <skill names and why, or "none">
-Checks:    1 <pass|fail>  2 <pass|fail>  3 <pass|fail>  4 <pass|no wiki tool>  5 <pass|fail|not checked>
+Checks:    1 <pass|fail>  2 <pass|fail>  3 <pass|fail>  4 <wiki tool: names|no wiki tool>  5 <pass|fail|not checked>
 Notes:     <anything the user must do, or "none">
 ```
 

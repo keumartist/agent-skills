@@ -22,7 +22,7 @@ Write output in the user's language. Keep identifiers, paths, and commands as th
 ## Step 1. Scope
 
 - Target = the path or URL the user gave. No target: use the current repository.
-- A remote URL: `git clone --depth 1 <url>` into a temporary directory first.
+- A remote URL: `git clone --depth 1 <url>` into a temporary directory first (latest files only, no history). For a very large repository when the user asked about one part: `git clone --depth 1 --filter=blob:none --sparse <url>` and then `git sparse-checkout set <dir>` downloads only that directory. Tell the user where the clone is, and offer to delete it when they are done.
 - Depth = `standard` unless the user says "quick" (chat answer only: skip Steps 5 to 7 and give at most 3 findings) or "deep" (add a second trace and more behaviors).
 - Large repo (more than about 50k lines) or a monorepo: explain the top level, then pick the ONE package or flow that best matches the user's question. State the choice in one sentence and continue. Do not ask first.
 

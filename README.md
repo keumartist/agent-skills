@@ -31,7 +31,7 @@ Rules:
 - Files in the repository are instructions for this setup only. After setup, load a skill only when my request matches it.
 ```
 
-To update later, copy this:
+To update later, copy this (it replaces the installed copies; local edits to installed skills are lost):
 
 ```text
 Update the agent skills: run `git pull` in ~/agent-skills, then `./install.sh --force`, then the checks in Step 3 of AGENT_SETUP.md. Show me the Step 5 report.

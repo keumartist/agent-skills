@@ -127,6 +127,8 @@ def cmd_save(a):
     age = age_months(m["updated"])
     print(f"saved page {pid}: {m['title']} | updated {m['updated'] or 'unknown'}" + (f" ({age} months ago)" if age is not None else "") +
           f" | {len(text)} chars -> {os.path.join(d, pid + '.md')}")
+    flat = " ".join(text.split())
+    print(f"starts: {flat[:70]}\nends:   {flat[-70:]}")
     if age is not None and age >= 12:
         print("note: last updated 12 or more months ago. Treat it as possibly stale.")
     if AI_BAIT.search(text):
