@@ -61,6 +61,8 @@ with open(EXAMPLE, encoding="utf-8") as f:
 
 with tempfile.TemporaryDirectory() as tmp:
     tour_case("example is valid", lambda t: None, None, tmp)
+    tour_case("focused tour is valid", lambda t: t["meta"].update(focus="the add command"), None, tmp)
+    tour_case("empty focus is refused", lambda t: t["meta"].update(focus=" "), "focus", tmp)
     tour_case("missing assessment", drop("assessment"), "assessment", tmp)
     tour_case("missing unread", drop("unread"), "unread", tmp)
     tour_case("missing stack", drop("stack"), '"stack" is missing', tmp)

@@ -153,6 +153,8 @@ def validate(t, repo, verify):
     meta = t.get("meta") or {}
     if not isinstance(meta.get("name"), str) or not meta.get("name"):
         err("meta", '"name" is required')
+    if "focus" in meta and (not isinstance(meta["focus"], str) or not meta["focus"].strip()):
+        err("meta", '"focus" must be a non-empty string (the feature or part this tour covers), or be left out')
     if meta.get("language") not in (None, "ko", "en"):
         warn("meta", 'language is not "ko" or "en"; UI labels fall back to English')
     need_text(t, "oneLiner", "root", all_levels=True)
@@ -420,6 +422,8 @@ def cite_str(cites):
 def to_markdown(t):
     m = t.get("meta", {})
     L = [f"# {m.get('name', 'Tour')}", "", f"> {pick(t['oneLiner'])}", ""]
+    if m.get("focus"):
+        L += [f"Focus: {m['focus']}", ""]
     if m.get("commit"):
         L += [f"Source: {m.get('source', '')} @ `{m['commit']}`", ""]
     L += ["## In plain words", "", pick(t["oneLiner"], "eli5"), ""]

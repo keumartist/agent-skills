@@ -97,7 +97,23 @@ Same rules as assessment.md: evidence, confidence, concrete impact, no taste.
 2. Can untrusted text reach a tool that writes, deletes, sends data, or runs commands? What stands in between (a permission check, an allow-list, a human approval)?
 3. What does a model-chosen command inherit: environment variables, API keys, the file system, the network?
 
-Report the trust boundary even when you find no flaw. Judge severity by how the project says it is meant to be used (a local developer tool is not a hosted service).
+Put the three answers in one `crossCutting` entry with the topic "Trust boundary", cited. Report the trust boundary even when you find no flaw. Judge severity by how the project says it is meant to be used (a local developer tool is not a hosted service).
+
+## When the focus is evaluation
+
+"How is evaluation implemented" is a common question for an agent repo. Find and cite each of these, or say "not present":
+
+- **Dataset**: where the cases come from, how many, what one case looks like (quote one).
+- **Runner**: what starts a run, how the agent under test is called, concurrency, retries, timeouts.
+- **Scoring**: an exact check, a rule, a test suite, or a model acting as judge. For a judge: its prompt, its model, its output schema, and whether its verdicts were ever checked against people.
+- **Metrics and aggregation**: what number comes out, how per-case results become that number, what counts as a pass.
+- **Reproducibility**: fixed seeds, pinned models and versions, cached responses, recorded runs.
+- **Cost and time** of one full run, if the repo states it.
+- **Where results go**: files, a dashboard, a tracing service, CI.
+
+Each item that exists becomes a component, a `behaviors` entry, or a `crossCutting` entry, with its citation. Each item that does not exist is named in the lens summary with what you searched for.
+
+Trace one case from the dataset to its score (this is the tour's trace; do not also trace an agent turn). Typical findings: a judge that is never validated, a metric that hides failed or skipped cases, answers leaking into the prompt, scores that change between identical runs, an evaluation that nothing runs automatically.
 
 ## Decisions worth recording for an agent repo
 

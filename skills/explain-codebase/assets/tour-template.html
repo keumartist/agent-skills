@@ -115,6 +115,7 @@ details.dive[open]>summary{border-bottom:1px solid var(--line)}
 .divebody h4.gen{color:var(--mark)}
 .dv{margin:0 0 12px}
 dd.ux{color:var(--strong)}
+.focus{font:500 14px var(--sans);color:var(--mark);margin:0 0 8px}
 .srcs{font-size:13px;color:var(--muted);margin:0 0 12px}
 .srcs a{color:var(--accent)}
 .srcs.warn{color:var(--warn,#e0af68)}
@@ -161,6 +162,7 @@ footer{padding:32px 0 64px;color:var(--muted);font-size:13px}
   <div class="eyebrow" id="eyebrow"></div>
   <h1 id="title"></h1>
   <p class="lede" id="lede"></p>
+  <div class="focus" id="focus" hidden></div>
   <div class="src" id="src"></div>
 </div></header>
 <div class="bar"><div class="wrap">
@@ -187,7 +189,7 @@ const I18N = {
       behaviors:"상황별 동작",when:"이럴 때",then:"이렇게 된다",invariants:"깨지지 않는 규칙",rule:"규칙",why:"까닭",
       glossary:"용어",cross:"공통 관심사",topic:"주제",how:"어떻게",
       first:"처음 고칠 때",openFirst:"먼저 열 파일",commands:"돌릴 명령",gotchas:"조심할 것",
-      stack:"기술 스택",stackSub:"이 코드를 읽으려면 알아야 하는 기술. 심화가 있는 항목은 누르면 그리로 갑니다.",tech:"기술",whatIs:"무엇",usedFor:"이 레포에서",concepts:"알아야 할 개념",
+      focus:"범위",stack:"기술 스택",stackSub:"이 코드를 읽으려면 알아야 하는 기술. 심화가 있는 항목은 누르면 그리로 갑니다.",tech:"기술",whatIs:"무엇",usedFor:"이 레포에서",concepts:"알아야 할 개념",
       decisions:"설계 결정과 대안",decisionsSub:"무엇을 골랐고, 무엇을 고를 수도 있었나.",chosen:"고른 것",whyL:"까닭",stated:"레포에 적힌 까닭",inferred:"추정",alt:"대안",switchWhen:"대안이 나은 때",
       dives:"심화",divesSub:"질문할 때마다 늘어납니다. 에이전트에게 주제를 말하면 여기에 추가됩니다.",general:"일반 지식 (이 레포 밖)",gChecked:"확인한 출처",gMemory:"문서로 확인하지 않고 기억으로 썼습니다. 세부 사항은 공식 문서로 확인하세요.",inRepo:"이 레포에서",pitfalls:"빠지기 쉬운 곳",checkQ:"확인 질문",showA:"답 보기",learnNext:"다음에 볼 것",hasDive:"심화 있음",
       assess:"진단",assessSub:"읽은 범위 안에서, 근거가 있는 것만. 확신 정도를 함께 적습니다.",lens:{design:"설계",bugs:"버그",gaps:"구현 허점",performance:"성능",observability:"로깅·모니터링",amplification:"증폭 위험"},
@@ -206,7 +208,7 @@ const I18N = {
       behaviors:"Behaviors",when:"When",then:"Then",invariants:"Invariants",rule:"Rule",why:"Why",
       glossary:"Glossary",cross:"Cross-cutting concerns",topic:"Topic",how:"How",
       first:"Your first change",openFirst:"Open first",commands:"Commands",gotchas:"Gotchas",
-      stack:"Stack",stackSub:"What you must know to read this code. Click an entry that has a deep dive to jump to it.",tech:"Technology",whatIs:"What it is",usedFor:"Used here for",concepts:"Concepts to know",
+      focus:"Focus",stack:"Stack",stackSub:"What you must know to read this code. Click an entry that has a deep dive to jump to it.",tech:"Technology",whatIs:"What it is",usedFor:"Used here for",concepts:"Concepts to know",
       decisions:"Decisions and alternatives",decisionsSub:"What was chosen, and what else was possible.",chosen:"Chosen",whyL:"Why",stated:"stated in the repo",inferred:"inferred",alt:"Alternative",switchWhen:"Switch when",
       dives:"Deep dives",divesSub:"This section grows. Name a topic to your agent and it is added here.",general:"General knowledge (outside this repo)",gChecked:"Checked against",gMemory:"Written from memory, not checked against documentation. Verify details in the official docs.",inRepo:"In this repo",pitfalls:"Pitfalls",checkQ:"Check yourself",showA:"show answer",learnNext:"Learn next",hasDive:"deep dive",
       assess:"Assessment",assessSub:"Within what was read, and only with evidence. Each finding states how sure it is.",lens:{design:"Design",bugs:"Bugs",gaps:"Gaps",performance:"Performance",observability:"Observability",amplification:"Amplification risk"},
@@ -249,6 +251,7 @@ let quiz = null;
 document.title = (TOUR.meta.name||"Tour") + " · " + T.eyebrow;
 document.getElementById("eyebrow").textContent = T.eyebrow;
 document.getElementById("title").textContent = TOUR.meta.name || "";
+if(TOUR.meta.focus){ const fo = document.getElementById("focus"); fo.hidden = false; fo.textContent = T.focus + ": " + TOUR.meta.focus; }
 const m = TOUR.meta; document.getElementById("src").textContent = [m.source, m.commit ? "@ " + m.commit : "", m.generated].filter(Boolean).join("  ");
 document.getElementById("foot").textContent = T.foot;
 const seg = document.getElementById("levels"); seg.setAttribute("aria-label", T.levelAria);

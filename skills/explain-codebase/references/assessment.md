@@ -78,7 +78,7 @@ Check only these. Each stays true whatever the language, framework, or model.
 | Check | Why it multiplies errors |
 |---|---|
 | **Two ways to do one thing** (two HTTP clients, two error styles, old and new API side by side) | The agent copies whichever it reads first. Half the new code follows the dead convention |
-| **Text that lies** (stale README or AGENTS.md, comments that contradict the code, names that say the opposite of what happens) | Agents trust text. A wrong instruction is followed exactly |
+| **Text that lies** (stale README or AGENTS.md, comments that contradict the code, names that say the opposite of what happens) | Agents trust text. A wrong instruction is followed exactly. Before you report it, check that the text and the code speak of the same thing: a README sentence about an external service or benchmark does not contradict the repo's own code |
 | **Dead or deprecated code still present** | It looks alive. The agent extends it or imitates it |
 | **Rules kept only by convention** ("always call cleanup before exit", "only this module writes that table") with no type, test, or lint behind them | The next author does not know the rule. Nothing fails when it is broken |
 | **No fast feedback on a critical path** (no test, no type check, no lint that would fail) | The agent cannot learn it was wrong. Neither can the reviewer |

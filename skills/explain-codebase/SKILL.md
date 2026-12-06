@@ -1,6 +1,6 @@
 ---
 name: explain-codebase
-description: Explain a repository or codebase so a person truly understands it, from basics to depth. Use for "explain this repo", "explain this codebase", "how does this project work", "onboard me", "walk me through this code", "이 레포 설명해줘", "코드베이스 이해시켜줘", "구조 파악해줘", or a GitHub repo URL with a request to understand it. Produces a verified, layered tour (ELI5, concise ASD-STE100, deep with file:line citations) as chat text plus an interactive HTML page with an architecture map, a request trace, a code map, the technology stack, design decisions with their alternatives, an evidence-backed assessment (design, bugs, gaps, performance, observability, AI-amplified quality risks), and a quiz. Then offers deep dives on any technology or domain concept the reader does not know (Kafka, PostgreSQL, LangChain, ...) and adds each one to the same page. Has specific guidance for agent and LLM application repositories. Do not use for changing code, reviewing a diff, or explaining a single file or concept.
+description: Explain a repository or codebase so a person truly understands it, from basics to depth. Use for "explain this repo", "explain this codebase", "how does this project work", "onboard me", "walk me through this code", "이 레포 설명해줘", "코드베이스 이해시켜줘", "구조 파악해줘", or a GitHub repo URL with a request to understand it. Also use when the user asks about one feature or one part of a repository ("explain the X feature in this repo", "how is evaluation implemented in this repo", "이 레포에서 X 기능 설명해줘", "이 레포의 평가 구현 설명해줘", "X가 어떻게 동작하는지 코드로 보여줘"): the tour then covers only that part. Produces a verified, layered tour (ELI5, concise ASD-STE100, deep with file:line citations) as chat text plus an interactive HTML page with an architecture map, a request trace, a code map, the technology stack, design decisions with their alternatives, an evidence-backed assessment (design, bugs, gaps, performance, observability, AI-amplified quality risks), and a quiz. Then offers deep dives on any technology or domain concept the reader does not know (Kafka, PostgreSQL, LangChain, ...) and adds each one to the same page. Has specific guidance for agent and LLM application repositories. Do not use for changing code, reviewing a diff, or explaining a single file or concept.
 license: MIT
 ---
 
@@ -24,6 +24,12 @@ Write output in the user's language. Keep identifiers, paths, and commands as th
 - Target = the path or URL the user gave. No target: use the current repository.
 - A remote URL: `git clone --depth 1 <url>` into a temporary directory first (latest files only, no history). For a very large repository when the user asked about one part: `git clone --depth 1 --filter=blob:none --sparse <url>` and then `git sparse-checkout set <dir>` downloads only that directory. Tell the user where the clone is, and offer to delete it when they are done.
 - Depth = `standard` unless the user says "quick" (chat answer only: skip Steps 5 to 7 and give at most 3 findings) or "deep" (add a second trace and more behaviors).
+- **Focus.** If the user names a feature, a flow, or a part ("the login feature", "the evaluation implementation", "how retries work"), the whole tour is about that and nothing else. Set `meta.focus` to the user's words. Then:
+  - Find it first: search the repo for the feature's words, synonyms, and likely file or directory names; read the docs that mention it. If the repo has no such thing, say so and show the nearest thing instead of inventing one.
+  - `components` are the parts of that feature, plus at most one box for "the rest of the system" where it connects (3 to 9 in total). For that box, read and cite only the lines where the feature touches it (the call, the returned value); you need not read the rest behind it. The trace runs through the feature and replaces every other trace rule in this skill and its references. `stack`, `decisions`, the assessment, and the quiz cover only the feature.
+  - `oneLiner` says what the feature does and where it sits in the whole, in that order. Give the whole-repo context one sentence, not a section.
+  - "Every file you read" and "the path" in later steps mean the files of the feature. At the boundary, stop at the interface.
+  - `unread` says that everything outside the focus was not read, and names the neighbouring parts a reader would look at next.
 - Large repo (more than about 50k lines) or a monorepo: explain the top level, then pick the ONE package or flow that best matches the user's question. State the choice in one sentence and continue. Do not ask first.
 
 ## Step 2. Survey (run the script; do not explore by hand first)
@@ -85,7 +91,9 @@ Content rules:
 
 - Components are jobs, not folders. 3 to 7 is typical. A box named `utils` is a mistake.
 - Every arrow says WHAT flows (data, call, event).
-- The trace is one concrete scenario with real values, in order, 3 to 9 steps.
+- The first trace is one concrete scenario with real values, in order, 3 to 9 steps. A second trace is allowed for a nested loop or for the failure path; the chat reply uses the first.
+- An arrow may mean "calls", "sends", or "reads the output of"; the label says which. Parts that are separate entry points share row 0.
+- A claim that something is absent ("no retry", "no test") has no line to cite. Write what you searched for and where ("no `seed` or `temperature` in tests/*.py"), in the lens summary or in `unread`.
 - `meta.commit` is the hash on the survey's `git: yes @ <hash>` line; `meta.generated` is today's date.
 - `stack`: only the technologies that the trace or a decision depends on, each with what this repo uses it for and the concepts it depends on. Usually 3 to 8.
 - `decisions`: usually 3 to 7 design choices. For each: what was chosen, why (`stated` by the repo or `inferred` by you), the real alternatives with their trade-offs, and when an alternative would be the better choice.
@@ -125,7 +133,7 @@ Keep it short. The page holds the detail.
 4. Up to 3 things to remember, most-misunderstood first.
 5. Assessment: up to 3 findings, most severe first (severity, one line, `file:line`, and what the user experiences in one sentence), then one short line for each of the six lenses (status and verdict).
 6. The path to `tour.html`, and what was not read.
-7. The deep-dive menu (required): 3 to 6 numbered items built from `stack` and the trace. Each item names a technology or step and says in a few words what this repo uses it for. Ask the user to pick any they do not know. Format in references/deep-dives.md.
+7. The deep-dive menu (required): 3 to 6 numbered items built from `stack` and the trace. In a focused tour, also offer the neighbouring parts ("how the results are stored", "the whole-repo tour"). Each item names a technology or step and says in a few words what this repo uses it for. Ask the user to pick any they do not know. Format in references/deep-dives.md.
 
 If the user has a standing format for explanations (in their own instructions), use this skill's format for the tour summary above and their format for deep-dive answers.
 
@@ -136,5 +144,6 @@ If the user has a standing format for explanations (in their own instructions), 
 - The user picks a menu item, names a technology ("Kafka가 뭐야", "LangGraph 모르겠어"), or asks about a domain concept: write a deep dive as references/deep-dives.md describes, add it to `deepDives` in `tour.json`, rebuild, and offer the menu again. Deep dives accumulate on the same page; never drop earlier ones.
 - "What else could they have done?" / "대안은?": extend `decisions` for that part and rebuild.
 - "Quiz me": ask the quiz in chat, one question at a time, and wait for each answer.
+- The user asks about another feature of the same repo: write a new focused tour in `.explain/<short-name>/` so that the earlier one is kept.
 - "Go deeper on X": read more of X, add to notes, extend `tour.json`, rebuild.
 - "Why is it built this way?": the code says how, the history says why. Read `git log` and `git blame` for the lines in question, plus linked PRs or ADRs. Cite what the authors wrote. Mark your own inference as inference.

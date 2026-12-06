@@ -118,6 +118,7 @@ One JSON object. Strict JSON: double quotes, no comments, no trailing commas. In
 
 | Field | Rule |
 |---|---|
+| `meta.focus` | optional TEXT. Set it when the tour covers one feature or part; the page shows it under the title |
 | `meta.name` | required. `language`: `"ko"` or `"en"` sets the page labels |
 | `oneLiner` | LEVELS, required |
 | `analogy` | optional; shown at the simple level |
@@ -141,7 +142,7 @@ Every path and citation is repo-relative. No absolute paths.
 
 ## Warnings
 
-The script also prints warnings. They do not stop the build, but fix them: a quiz whose correct choice is the longest and more than 1.6 times as long as the next one (lengthen the wrong choices; do not make the right one vague), and a `meta.language` other than `ko` or `en` (labels fall back to English).
+The script also prints warnings. They do not stop the build, but fix them: a quiz whose correct choice is the longest and more than 1.6 times as long as the next one (make the choices similar in length and equally specific: trim the right one or make the wrong ones as concrete; do not make the right one vague), and a `meta.language` other than `ko` or `en` (labels fall back to English).
 
 `CITE` in the example stands for a full `{"file", "line", "quote"}` object. Every `cites` list needs at least one.
 

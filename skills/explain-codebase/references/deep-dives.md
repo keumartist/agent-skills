@@ -8,7 +8,7 @@ List what a newcomer has to understand to read this code: languages, frameworks,
 
 For each entry:
 
-- `what`: what the technology is, in one sentence, for someone who has never used it.
+- `what`: what the technology is, in one sentence, for someone who has never used it. Keep it to what is common knowledge about the technology; a detail you are not sure of is left out or checked as for a deep dive.
 - `here`: what THIS repo uses it for. Cite the line. "Kafka" tells the reader nothing; "carries order events from the API to the billing worker" does.
 - `concepts`: the 2 to 6 ideas of that technology that this code depends on (for Kafka: topic, partition, consumer group, offset commit). These are what the reader should ask about.
 
