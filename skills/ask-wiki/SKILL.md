@@ -1,6 +1,6 @@
 ---
 name: ask-wiki
-description: Answer a question from a Confluence wiki by searching it, reading the pages in full, and giving a cited answer. Use for "search the wiki", "find it in the wiki", "what does the wiki say about X", "위키에서 찾아줘", "위키 찾아봐", "컨플루언스에서 찾아", "위키 정리해줘", or any question about internal documents, specs, decisions, runbooks, or meeting notes that live in the wiki. Gives the direct answer first, then deeper detail, conflicts between pages, stale pages, what was not found, and suggested next questions. Builds an interactive briefing page when the topic spans many pages or the user asks for a summary to keep. Do not use for questions the code or the public web answers.
+description: Answer a question from Confluence wiki pages by reading them in full and giving a cited answer. Use when the user gives one or more wiki links with a question ("이 링크의 위키들 보고 X에 대해 답해줘", "이 위키 문서 읽고 정리해줘", "read these wiki pages and tell me X"), or asks to search the wiki ("위키에서 찾아줘", "컨플루언스에서 찾아", "what does the wiki say about X"). Reads the linked pages, their child pages, and the pages they point to, then gives the direct answer first, deeper detail, conflicts between pages, stale pages, what was not found, and suggested next questions. Follow-up questions are added to the same answer. Builds an interactive briefing page when the topic spans many pages or the user asks for a summary to keep. Do not use for questions the code or the public web answers.
 license: MIT
 ---
 
@@ -16,14 +16,22 @@ Three rules:
 
 Write in the user's language. Keep names, identifiers, and page titles as they are in the wiki.
 
-## Step 0. Tools
+## Step 0. Tools and starting point
 
-This skill assumes that the session has a wiki tool, normally a Confluence or Atlassian MCP server. You search and read with that tool. Look at your tool list and find the tools that search the wiki (by text or by CQL), read one page by id, and, if present, list a page's children or read its metadata.
+Read and search the wiki with the wiki tool of the session (a Confluence or Atlassian MCP server). Do not test or verify the tool first; start working. If a call fails, report the error as it is and stop. Do not ask for a wiki address, a password, or a token, and do not answer from general knowledge as if it came from the wiki.
 
-- No such tool: say that no wiki tool is connected, and stop. Do not answer from general knowledge as if it came from the wiki. Do not ask for a wiki address, a password, or a token.
-- This skill is read-only. Never call a tool that creates, edits, moves, deletes, or comments on wiki content, even if one is available.
+This skill is read-only. Never call a tool that creates, edits, moves, deletes, or comments on wiki content.
 
-The bundled script `python3 <skill-dir>/scripts/wiki.py` does not contact the wiki. It keeps the pages you read, checks quotes against them, and builds the briefing page. It needs Python 3 only.
+The bundled script `python3 <skill-dir>/scripts/wiki.py` does not contact the wiki. It keeps the pages you read, checks quotes against them, and builds the briefing page.
+
+**The usual request gives links**: "read the wiki pages at these links and answer X". Then the links are the starting point:
+
+1. Find the page id in each link: `pageId=12345`, or the number in `/pages/12345/`. A link with only a space and a title (`/display/KEY/Title`) or a short link (`/x/AbCd`): resolve it with the tool (get by title and space, or search the title).
+2. Read every linked page in full (Step 4). The user chose them, so they are the main sources; none may be skipped.
+3. Look around each one: its child pages, and the pages it links to that bear on the question. Read those that do.
+4. Search (Step 2) only for what the linked pages leave open: a sub-question they do not answer, a newer page that replaces one of them, or a page that contradicts them. Say which pages came from the user and which you found.
+
+**A request with no links** ("find it in the wiki"): start at Step 2 and search.
 
 ## Step 1. Understand the question
 
@@ -37,7 +45,7 @@ If the question could mean two different things and the wiki cannot tell you whi
 
 ## Step 2. Search wide, then narrow
 
-Run at least 3 different searches with the wiki tool before you conclude anything. One search is never enough.
+When the user gave no links, run at least 3 different searches with the wiki tool before you conclude anything; one search is never enough. When the user gave links, search for the gaps as Step 0 describes, and always run one search for newer pages on the same topic.
 
 - Vary the words, not only the order: the user's words, a synonym, the abbreviation, the other language.
 - One idea per query. A quoted phrase of several words often matches only that exact phrase, and a query with `or` can miss pages. If a phrase finds nothing, search its key words one at a time before you conclude that nothing exists.
@@ -49,7 +57,7 @@ Run at least 3 different searches with the wiki tool before you conclude anythin
 
 ## Step 3. Choose what to read
 
-From the results pick up to 8 pages. Prefer: an exact title match, the most recently updated, pages in the space that owns the topic, and decision or spec pages over meeting notes. Include at least one older page if it may show how things changed.
+Besides the pages the user linked, pick up to 8 pages from the results. Prefer: an exact title match, the most recently updated, pages in the space that owns the topic, and decision or spec pages over meeting notes. Include at least one older page if it may show how things changed.
 
 ## Step 4. Read in full, and save what you read
 
