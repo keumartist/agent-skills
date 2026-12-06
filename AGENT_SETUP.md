@@ -86,6 +86,7 @@ Load a skill when the request matches. Follow its `SKILL.md` exactly, in order. 
 | Skill | Use when the user says | What you must produce |
 |---|---|---|
 | `explain-codebase` | "explain this repo", "explain this codebase", "how does this project work", "onboard me" | A survey, one traced request, the stack, design decisions with alternatives, a six-lens assessment, `tour.json` that passes `build_tour.py`, then `tour.html` and `TOUR.md`, then a short chat summary that ends with a numbered deep-dive menu. Each topic the user picks is added to the same page. For an agent or LLM repository, also follow `references/agent-repos.md` |
+| `coding-core` | Any request to write, change, fix, refactor, or review code. Load it together with the stack-specific coding skill, if one exists | The change, following its seven rules, and the closing report (Changed, Why, For the user, Verified, Not verified, Noticed) |
 | `ask-wiki` | Wiki links with a question ("read these wiki pages and answer X", "이 링크의 위키들 보고 X에 답해줘"), or "search the wiki", "what does the wiki say about X" | Every linked page read in full with the session's wiki tool and saved, plus child and linked pages and a search for gaps (at least 3 searches when no link was given), a direct answer with quotes and page dates, conflicts, stale pages, what was not found, next questions. Follow-up questions are appended to the same brief. A briefing page (`brief.html`) when 4 or more pages are involved or the user asks for a summary |
 | `grill-me` | "grill me", "stress-test this plan", or the request is too vague to build safely | Also runs first inside `write-prd` when the goal, user, scope, or success measure is unknown. A restatement, then rounds of numbered questions, each with a recommended answer. No building until the user confirms |
 | `write-prd` | "write a PRD", "turn this into a spec", "review this PRD" | A Markdown PRD in the fixed template, guesses listed under Open questions |
@@ -94,6 +95,7 @@ Load a skill when the request matches. Follow its `SKILL.md` exactly, in order. 
 
 Rules that apply to all of them:
 
+- `coding-core` and a stack-specific coding skill (frontend, backend) are used together. The stack skill decides how the code is written in that stack; `coding-core` decides how you work and what you must show before you say "done".
 - Answer in the user's language. Keep identifiers, paths, and commands unchanged.
 - Never state something about code that you did not read in this session.
 - Never open, quote, or copy secrets (`.env`, keys, tokens, credentials).
